@@ -15,28 +15,42 @@
 </style>
 
 <script>
+  function formatLocalDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
   // التحقق من حالة الذهاب والإياب حسب اليوم والساعة + القفل اليدوي من Firestore
-  function getScheduleStatus(now = new Date(), manualLocks = { goLocked: false, returnLocked: false, overrideTime: false }) {
+  function getScheduleStatus(
+    now = new Date(),
+    manualLocks = { goLocked: false, returnLocked: false, overrideTime: false }
+  ) {
     const day = now.getDay(); // 0 = الأحد, 5 = الجمعة
     const minutes = now.getHours() * 60 + now.getMinutes();
 
     const isWorkingDay = day !== 0 && day !== 5;
     const isResetWindow = minutes >= (17 * 60 + 30) && minutes < (18 * 60); // 5:30 م - 6:00 م
 
-    // الذهاب: 18:00 (1080) إلى 10:00 صباحاً (600) من اليوم التالي
+    // الذهاب: 18:00 (1080) إلى 10:00 صباحاً (600)
     const inGoWindow = minutes >= 1080 || minutes <= 600;
-    // الإياب: 18:00 (1080) إلى 17:00 مساءً (1020) من اليوم التالي
+    // الإياب: 18:00 (1080) إلى 17:00 مساءً (1020)
     const inReturnWindow = minutes >= 1080 || minutes <= 1020;
 
-    // مفتاح الدورة اليومية (يتبدل عند 5:30 مساءً)
+    // مفتاح الدورة اليومية بالتوقيت المحلي (يتبدل عند 5:30 مساءً = 1050 دقيقة)
     const cycleDate = new Date(now);
     if (minutes < 1050) cycleDate.setDate(cycleDate.getDate() - 1);
-    const cycleKey = cycleDate.toISOString().slice(0, 10);
+    const cycleKey = formatLocalDateKey(cycleDate);
 
-    const goOpen = !manualLocks.goLocked && !isResetWindow &&
+    const goOpen =
+      !manualLocks.goLocked &&
+      !isResetWindow &&
       (manualLocks.overrideTime || (isWorkingDay && inGoWindow));
 
-    const returnOpen = !manualLocks.returnLocked && !isResetWindow &&
+    const returnOpen =
+      !manualLocks.returnLocked &&
+      !isResetWindow &&
       (manualLocks.overrideTime || (isWorkingDay && inReturnWindow));
 
     return { goOpen, returnOpen, isResetWindow, cycleKey };
