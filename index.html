@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حجز نقلة - بيرزيت</title>
+    <meta name="theme-color" content="#15803d">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+        .header {
+            background: linear-gradient(135deg, #15803d, #059669);
+            color: #ffffff;
+            padding: 12px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .header-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo-box {
+            width: 40px; height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .brand h1 { font-size: 17px; font-weight: 800; line-height: 1.2; }
+        .status-line { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #dcfce7; margin-top: 2px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #fcd34d; display: inline-block; }
+        .dot.live { background: #4ade80; }
+        .dot.offline { background: #f87171; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .count-badge {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px; padding: 3px 9px; text-align: center; min-width: 46px;
+        }
+        .count-badge span { display: block; font-size: 9px; color: #dcfce7; line-height: 1.1; }
+        .count-badge strong { font-size: 15px; font-weight: 800; line-height: 1.2; }
+        .btn-admin-top {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff; padding: 7px 11px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .container { max-width: 720px; margin: 14px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 14px; }
+        .schedule-banner {
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
+            padding: 10px 14px; font-size: 12px; font-weight: 700; color: #0f172a;
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+        }
+        .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+        .pill.open { background: #dcfce7; color: #166534; }
+        .pill.closed { background: #fee2e2; color: #991b1b; }
+        .pill.reset { background: #fef3c7; color: #92400e; }
+        .announcement {
+            background: #fffbeb; border: 1px solid #fcd34d; border-right: 4px solid #d97706;
+            border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start;
+        }
+        .ann-icon {
+            font-size: 20px; background: #fef3c7; width: 34px; height: 34px;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ann-body { flex: 1; min-width: 0; }
+        .ann-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+        .ann-title { font-size: 12px; font-weight: 800; color: #92400e; }
+        .ann-timer { font-size: 11px; font-weight: 700; background: #fde68a; color: #78350f; padding: 2px 8px; border-radius: 20px; }
+        .ann-text { font-size: 13px; font-weight: 600; color: #1e293b; white-space: pre-line; word-break: break-word; }
+        .card { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .card-pad { padding: 15px; }
+        .card-title { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .card-title::before { content: ""; width: 4px; height: 18px; background: #15803d; border-radius: 4px; display: inline-block; }
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        label.go-lbl { color: #15803d; }
+        label.back-lbl { color: #1d4ed8; }
+        input[type="text"], input[type="password"], select, textarea {
+            width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 12px;
+            font-size: 15px; font-family: inherit; background: #f8fafc; color: #0f172a; outline: none;
+        }
+        select.go-select { background: #f0fdf4; border-color: #86efac; color: #14532d; font-weight: 700; }
+        select.back-select { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; font-weight: 700; }
+        .btn-primary {
+            width: 100%; padding: 12px; background: #15803d; color: #ffffff; border: none;
+            border-radius: 12px; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
+        }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; background: #64748b; }
+        .tables-grid { display: flex; flex-direction: column; gap: 14px; }
+        .table-header { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; }
+        .table-header.go { background: #f0fdf4; border-bottom-color: #bbf7d0; color: #166534; }
+        .table-header.back { background: #eff6ff; border-bottom-color: #bfdbfe; color: #1e40af; }
+        .table-header h3 { font-size: 15px; font-weight: 800; }
+        .admin-hint { font-size: 11px; font-weight: 700; background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 8px; }
+        .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 340px; }
+        th, td { border-bottom: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0; padding: 8px 4px; text-align: center; vertical-align: top; font-size: 12px; word-break: break-word; }
+        th:last-child, td:last-child { border-left: none; }
+        th.num-col, td.num-col { width: 32px; background: #f1f5f9; font-weight: 800; color: #475569; }
+        table.go-table th { background: #15803d; color: #ffffff; border-left-color: #16a34a; }
+        table.back-table th { background: #1d4ed8; color: #ffffff; border-left-color: #2563eb; }
+        .slot-count { display: inline-block; margin-top: 3px; background: rgba(255, 255, 255, 0.22); padding: 1px 7px; border-radius: 10px; font-size: 10px; }
+        .del-cell-btn { width: 100%; background: transparent; border: none; font-family: inherit; font-size: 12px; color: #0f172a; cursor: pointer; padding: 2px; border-radius: 6px; }
+        .del-badge { display: block; font-size: 10px; font-weight: 700; color: #dc2626; margin-top: 2px; }
+        .admin-panel { background: #0f172a; color: #f8fafc; border-radius: 16px; border: 1px solid #334155; overflow: hidden; }
+        .admin-panel-head { background: #1e293b; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; }
+        .admin-panel-head h2 { font-size: 15px; color: #34d399; font-weight: 800; }
+        .admin-panel-head p { font-size: 11px; color: #94a3b8; }
+        .admin-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .admin-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+        .admin-box h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #fbbf24; }
+        .admin-box.blue-title h3 { color: #38bdf8; }
+        .admin-box.gray-title h3 { color: #cbd5e1; }
+        .admin-input { background: #0f172a !important; border-color: #475569 !important; color: #ffffff !important; font-size: 13px !important; padding: 9px 10px !important; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn-sm { padding: 9px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; color: #ffffff; }
+        .btn-green { background: #059669; }
+        .btn-red { background: #dc2626; }
+        .btn-amber { background: #f59e0b; color: #0f172a; }
+        .btn-slate { background: #475569; }
+        .btn-blue { background: #2563eb; }
+        .inline-flex { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .time-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .time-tag.go { background: #064e3b; color: #a7f3d0; border: 1px solid #047857; }
+        .time-tag.back { background: #1e3a8a; color: #bfdbfe; border: 1px solid #1d4ed8; }
+        .time-tag button { background: transparent; border: none; color: #fca5a5; font-weight: 800; cursor: pointer; font-size: 14px; }
+        .hidden { display: none !important; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box { background: #ffffff; width: 100%; max-width: 320px; border-radius: 16px; padding: 20px; text-align: center; }
+        .modal-icon { font-size: 30px; margin-bottom: 6px; }
+        .modal-box h4 { font-size: 17px; font-weight: 800; margin-bottom: 4px; color: #0f172a; }
+        .modal-box p { font-size: 13px; color: #475569; margin-bottom: 14px; }
+        #toastBox { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 360px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+        .toast { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #ffffff; text-align: center; }
+        .toast.success { background: #15803d; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #334155; }
+        .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 6px; }
+
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0; direction: rtl; }
+            .header, .schedule-banner, .announcement, .admin-panel, .booking-card, .footer-note, .admin-hint, .modal-overlay, #toastBox { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .tables-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px; align-items: start; }
+            .card { border: 1px solid #333; box-shadow: none; border-radius: 6px; }
+            .scroll-x { overflow: visible; }
+            table { min-width: 0; width: 100%; font-size: 11px; }
+            th, td { border: 1px solid #333 !important; padding: 4px; color: #000 !important; background: #fff !important; }
+            th.num-col, td.num-col { width: 26px; background: #f1f5f9 !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-box">🚌</div>
+                <div>
+                    <h1>حجز نقلة - بيرزيت</h1>
+                    <div class="status-line">
+                        <span id="liveDot" class="dot"></span>
+                        <span id="liveText">جاري الاتصال...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="count-badge">
+                    <span>الركاب</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+                <button id="adminTopBtn" class="btn-admin-top" onclick="handleAdminBtn()">🔒 دخول المدير</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="schedule-banner" id="scheduleBanner">
+            <span id="cycleLabel">الدورة: --</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span id="goStatusPill" class="pill closed">الذهاب: --</span>
+                <span id="backStatusPill" class="pill closed">الإياب: --</span>
+            </div>
+        </section>
+
+        <section id="annBanner" class="announcement hidden">
+            <div class="ann-icon">📢</div>
+            <div class="ann-body">
+                <div class="ann-head">
+                    <span class="ann-title">إعلان مهم للجميع</span>
+                    <span id="annTimer" class="ann-timer">مثبت</span>
+                </div>
+                <p id="annText" class="ann-text"></p>
+            </div>
+        </section>
+
+        <section id="adminPanel" class="admin-panel hidden">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>🛠️ لوحة تحكم المدير</h2>
+                    <p>التعديلات تظهر فوراً عند جميع الركاب</p>
+                </div>
+                <button class="btn-sm btn-red" onclick="logoutAdmin()">خروج</button>
+            </div>
+            <div class="admin-body">
+                <div class="btn-row">
+                    <button class="btn-sm btn-blue" onclick="window.print()">🖨️ طباعة الجدولين</button>
+                    <button class="btn-sm btn-green" onclick="copyTables()">📋 نسخ الجدولين</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-sm btn-amber" onclick="manualCycleReset()">🔄 تصفير الدورة الآن</button>
+                    <button class="btn-sm btn-red" onclick="openClearAllModal()">🗑️ مسح الكل</button>
+                </div>
+                <div class="admin-box">
+                    <h3>🔐 قفل / فتح الحجز وتجاوز الوقت</h3>
+                    <div class="btn-row" style="margin-bottom:8px;">
+                        <button id="toggleGoLockBtn" class="btn-sm btn-red" onclick="toggleManualLock('goLocked')">قفل الذهاب</button>
+                        <button id="toggleBackLockBtn" class="btn-sm btn-red" onclick="toggleManualLock('returnLocked')">قفل الإياب</button>
+                    </div>
+                    <button id="toggleOverrideBtn" class="btn-sm btn-slate" style="width:100%;" onclick="toggleManualLock('overrideTime')">تفعيل تجاوز الوقت (فتح استثنائي): متوقف</button>
+                </div>
+                <div class="admin-box">
+                    <h3>📢 إرسال وتثبيت إعلان للجميع</h3>
+                    <textarea id="adminAnnInput" class="admin-input" rows="2" placeholder="اكتب الإعلان أو المعلومة..."></textarea>
+                    <div class="inline-flex" style="margin-top:8px;">
+                        <select id="adminAnnDuration" class="admin-input" style="flex:1; min-width:130px;">
+                            <option value="0">مثبت دائماً</option>
+                            <option value="0.25">15 دقيقة</option>
+                            <option value="1">ساعة واحدة</option>
+                            <option value="3">3 ساعات</option>
+                            <option value="6">6 ساعات</option>
+                            <option value="24">24 ساعة</option>
+                        </select>
+                        <button class="btn-sm btn-amber" onclick="publishAnnouncement()">تثبيت</button>
+                        <button class="btn-sm btn-slate" onclick="clearAnnouncement()">إزالة</button>
+                    </div>
+                </div>
+                <div class="admin-box blue-title">
+                    <h3>⏰ إضافة وحذف مواعيد الذهاب والإياب</h3>
+                    <div style="margin-bottom:10px;">
+                        <label style="color:#86efac;">مواعيد الذهاب:</label>
+                        <div id="adminGoTags" class="tags-wrap"></div>
+                        <div class="inline-flex">
+                            <input id="newGoInput" type="text" class="admin-input" style="flex:1;" placeholder="مثال: 11:00">
+                            <button class="btn-sm btn-green" onclick="addTime('go')">+ إضافة</button>
+                        </div>
+                    </div>
+                    <div style="border-top:1px solid #334155; padding-top:10px;">
+                        <label style="color:#93c5fd;">مواعيد الإياب:</label>
+                        <div id="adminBackTags" class="tags-wrap"></div>
+                        <div class="inline-flex">
+                            <input id="newBackInput" type="text" class="admin-input" style="flex:1;" placeholder="مثال: 6:00">
+                            <button class="btn-sm btn-blue" onclick="addTime('back')">+ إضافة</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-box gray-title">
+                    <h3>🔑 تغيير كلمة مرور المدير</h3>
+                    <div class="inline-flex">
+                        <input id="newPassInput" type="password" class="admin-input" style="flex:1;" placeholder="كلمة المرور الجديدة">
+                        <button class="btn-sm btn-slate" onclick="changePassword()">حفظ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card-pad booking-card">
+            <h2 class="card-title">حجز مقعد جديد</h2>
+            <form onsubmit="addBooking(event)">
+                <div class="form-group">
+                    <label for="nameInput">الاسم الثلاثي</label>
+                    <input id="nameInput" type="text" placeholder="أدخل الاسم الثلاثي..." autocomplete="off">
+                </div>
+                <div class="form-group form-row">
+                    <div>
+                        <label for="goSelect" class="go-lbl">➡️ موعد الذهاب</label>
+                        <select id="goSelect" class="go-select"></select>
+                    </div>
+                    <div>
+                        <label for="backSelect" class="back-lbl">⬅️ موعد الإياب</label>
+                        <select id="backSelect" class="back-select"></select>
+                    </div>
+                </div>
+                <button id="bookBtn" type="submit" class="btn-primary">تأكيد الحجز ✅</button>
+            </form>
+        </section>
+
+        <div class="tables-grid">
+            <section class="card">
+                <div class="table-header go">
+                    <h3>➡️ جدول الذهاب</h3>
+                    <span id="goAdminHint" class="admin-hint hidden">اضغط على الاسم للحذف</span>
+                </div>
+                <div class="scroll-x">
+                    <table class="go-table">
+                        <thead id="goHead"></thead>
+                        <tbody id="goBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="table-header back">
+                    <h3>⬅️ جدول الإياب</h3>
+                    <span id="backAdminHint" class="admin-hint hidden">اضغط على الاسم للحذف</span>
+                </div>
+                <div class="scroll-x">
+                    <table class="back-table">
+                        <thead id="backHead"></thead>
+                        <tbody id="backBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <p class="footer-note">التحديث تلقائي ولحظي بين جميع الأجهزة</p>
+    </main>
+
+    <div id="toastBox"></div>
+
+    <div id="loginModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-icon">🔒</div>
+            <h4>دخول المدير</h4>
+            <p>أدخل كلمة المرور للتحكم في الجدول</p>
+            <form onsubmit="submitLogin(event)">
+                <input id="loginPassInput" type="password" placeholder="كلمة المرور (الافتراضية 1234)" style="margin-bottom:12px; text-align:center;">
+                <div class="btn-row">
+                    <button type="submit" class="btn-sm btn-green">دخول</button>
+                    <button type="button" class="btn-sm btn-slate" onclick="closeLoginModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-icon">⚠️</div>
+            <h4 id="confirmTitle">تأكيد</h4>
+            <p id="confirmMsg">هل أنت متأكد؟</p>
+            <div class="btn-row">
+                <button id="confirmOkBtn" class="btn-sm btn-red">نعم، احذف</button>
+                <button class="btn-sm btn-slate" onclick="closeConfirmModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var bookings = [];
+        var goTimes = ['7:00', '8:00', '9:00', '10:00'];
+        var backTimes = ['1:00', '2:00', '3:30', '5:00'];
+        var announcement = { text: '', expiresAt: null, active: false };
+        var controls = { goLocked: false, returnLocked: false, overrideTime: false, activeCycleKey: '' };
+        var adminPassword = '1234';
+        var isAdmin = false;
+        var annTimerHandle = null;
+        var fbReady = false;
+        var fbOps = null;
+
+        function esc(str) {
+            var d = document.createElement('div');
+            d.textContent = String(str == null ? '' : str);
+            return d.innerHTML;
+        }
+
+        function showToast(msg, type) {
+            var box = document.getElementById('toastBox');
+            if (!box) return;
+            var el = document.createElement('div');
+            el.className = 'toast ' + (type || 'success');
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
+        }
+
+        function setStatus(state, text) {
+            var dot = document.getElementById('liveDot');
+            var txt = document.getElementById('liveText');
+            if (dot) dot.className = 'dot ' + (state === 'live' ? 'live' : state === 'offline' ? 'offline' : '');
+            if (txt) txt.textContent = text;
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        function formatLocalDateKey(d) {
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function getScheduleStatus(now, locksInput) {
+            var d = now || new Date();
+            var l = locksInput || controls || {};
+            var locks = {
+                goLocked: !!l.goLocked,
+                returnLocked: !!l.returnLocked,
+                overrideTime: !!l.overrideTime
+            };
+            var minutes = d.getHours() * 60 + d.getMinutes();
+            var isResetWindow = minutes >= 1050 && minutes < 1080;
+            var cycleDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            if (minutes < 1050) cycleDate.setDate(cycleDate.getDate() - 1);
+            var cycleDay = cycleDate.getDay();
+            var isWorkingCycle = cycleDay !== 0 && cycleDay !== 5;
+            var cycleKey = formatLocalDateKey(cycleDate);
+
+            var inGoWindow = !isResetWindow && (minutes >= 1080 || minutes <= 600);
+            var inReturnWindow = !isResetWindow && (minutes >= 1080 || minutes <= 1020);
+
+            return {
+                goOpen: !locks.goLocked && (locks.overrideTime || (isWorkingCycle && inGoWindow)),
+                returnOpen: !locks.returnLocked && (locks.overrideTime || (isWorkingCycle && inReturnWindow)),
+                isResetWindow: isResetWindow,
+                isWorkingCycle: isWorkingCycle,
+                cycleKey: cycleKey
+            };
+        }
+
+        function renderScheduleUI() {
+            try {
+                var s = getScheduleStatus(new Date(), controls);
+                var cycleLabel = document.getElementById('cycleLabel');
+                var goPill = document.getElementById('goStatusPill');
+                var backPill = document.getElementById('backStatusPill');
+                var bookBtn = document.getElementById('bookBtn');
+
+                if (cycleLabel) {
+                    cycleLabel.textContent = 'الدورة: ' + s.cycleKey + (s.isResetWindow ? ' (تصفير 5:30 - 6:00 م)' : '');
+                }
+                if (goPill) {
+                    goPill.textContent = 'الذهاب: ' + (s.goOpen ? 'مفتوح' : 'مغلق');
+                    goPill.className = 'pill ' + (s.isResetWindow ? 'reset' : (s.goOpen ? 'open' : 'closed'));
+                }
+                if (backPill) {
+                    backPill.textContent = 'الإياب: ' + (s.returnOpen ? 'مفتوح' : 'مغلق');
+                    backPill.className = 'pill ' + (s.isResetWindow ? 'reset' : (s.returnOpen ? 'open' : 'closed'));
+                }
+                if (bookBtn) {
+                    var anyOpen = s.goOpen || s.returnOpen;
+                    bookBtn.disabled = !anyOpen;
+                    bookBtn.textContent = anyOpen ? 'تأكيد الحجز ✅' : 'الحجز مغلق حالياً 🔒';
+                }
+
+                var goLockBtn = document.getElementById('toggleGoLockBtn');
+                var backLockBtn = document.getElementById('toggleBackLockBtn');
+                var overrideBtn = document.getElementById('toggleOverrideBtn');
+
+                if (goLockBtn) {
+                    goLockBtn.textContent = controls.goLocked ? 'فتح الذهاب (مقفل)' : 'قفل الذهاب';
+                    goLockBtn.className = 'btn-sm ' + (controls.goLocked ? 'btn-green' : 'btn-red');
+                }
+                if (backLockBtn) {
+                    backLockBtn.textContent = controls.returnLocked ? 'فتح الإياب (مقفل)' : 'قفل الإياب';
+                    backLockBtn.className = 'btn-sm ' + (controls.returnLocked ? 'btn-green' : 'btn-red');
+                }
+                if (overrideBtn) {
+                    overrideBtn.textContent = 'تجاوز الوقت (فتح استثنائي): ' + (controls.overrideTime ? 'مفعّل' : 'متوقف');
+                    overrideBtn.className = 'btn-sm ' + (controls.overrideTime ? 'btn-amber' : 'btn-slate');
+                }
+            } catch (e) {}
+        }
+
+        function renderSelects() {
+            var gs = document.getElementById('goSelect');
+            var bs = document.getElementById('backSelect');
+            if (!gs || !bs) return;
+            var pg = gs.value, pb = bs.value;
+            gs.innerHTML = goTimes.map(function(t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+            bs.innerHTML = backTimes.map(function(t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+            if (goTimes.indexOf(pg) > -1) gs.value = pg;
+            if (backTimes.indexOf(pb) > -1) bs.value = pb;
+        }
+
+        function renderAdminTags() {
+            var g = document.getElementById('adminGoTags');
+            var b = document.getElementById('adminBackTags');
+            if (g) g.innerHTML = goTimes.map(function(t) { return '<span class="time-tag go">' + esc(t) + ' <button onclick="removeTime(\'go\',\'' + esc(t) + '\')">×</button></span>'; }).join('');
+            if (b) b.innerHTML = backTimes.map(function(t) { return '<span class="time-tag back">' + esc(t) + ' <button onclick="removeTime(\'back\',\'' + esc(t) + '\')">×</button></span>'; }).join('');
+        }
+
+        function renderAnnouncement() {
+            var banner = document.getElementById('annBanner');
+            var textEl = document.getElementById('annText');
+            var timerEl = document.getElementById('annTimer');
+            if (!banner || !textEl || !timerEl) return;
+            if (annTimerHandle) { clearInterval(annTimerHandle); annTimerHandle = null; }
+            if (!announcement || !announcement.active || !announcement.text) { banner.classList.add('hidden'); return; }
+            function tick() {
+                if (announcement.expiresAt) {
+                    var diff = announcement.expiresAt - Date.now();
+                    if (diff <= 0) { banner.classList.add('hidden'); if (annTimerHandle) clearInterval(annTimerHandle); return; }
+                    var totalMin = Math.floor(diff / 60000);
+                    var hrs = Math.floor(totalMin / 60);
+                    var mins = totalMin % 60;
+                    var secs = Math.floor((diff % 60000) / 1000);
+                    timerEl.textContent = hrs > 0 ? ('متبقي ' + hrs + ' س و ' + mins + ' د') : (mins > 0 ? ('متبقي ' + mins + ' د و ' + secs + ' ث') : ('متبقي ' + secs + ' ث'));
+                } else {
+                    timerEl.textContent = 'مثبت';
+                }
+                textEl.textContent = announcement.text;
+                banner.classList.remove('hidden');
+            }
+            tick();
+            if (announcement.expiresAt) annTimerHandle = setInterval(tick, 1000);
+        }
+
+        function renderTables() {
+            var totalEl = document.getElementById('totalCount');
+            if (totalEl) totalEl.textContent = bookings.length;
+            var sorted = bookings.slice().sort(function(a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+            var goCols = {}, backCols = {};
+            goTimes.forEach(function(t) { goCols[t] = []; });
+            backTimes.forEach(function(t) { backCols[t] = []; });
+            sorted.forEach(function(b) {
+                if (goCols[b.go]) goCols[b.go].push(b);
+                if (backCols[b.back]) backCols[b.back].push(b);
+            });
+
+            document.getElementById('goHead').innerHTML = '<tr><th class="num-col">#</th>' +
+                goTimes.map(function(t) { return '<th>' + esc(t) + '<br><span class="slot-count">' + goCols[t].length + '</span></th>'; }).join('') + '</tr>';
+            var maxGo = Math.max.apply(null, [1].concat(goTimes.map(function(t) { return goCols[t].length; })));
+            var goHtml = '';
+            for (var i = 0; i < maxGo; i++) {
+                goHtml += '<tr><td class="num-col">' + (i + 1) + '</td>';
+                goTimes.forEach(function(t) {
+                    var item = goCols[t][i];
+                    if (item && isAdmin) {
+                        goHtml += '<td><button class="del-cell-btn" onclick="askDeleteOne(\'' + esc(item.id) + '\',\'' + esc(item.name) + '\')">' + esc(item.name) + '<span class="del-badge">× حذف</span></button></td>';
+                    } else {
+                        goHtml += '<td>' + (item ? esc(item.name) : '') + '</td>';
+                    }
+                });
+                goHtml += '</tr>';
+            }
+            document.getElementById('goBody').innerHTML = goHtml;
+
+            document.getElementById('backHead').innerHTML = '<tr><th class="num-col">#</th>' +
+                backTimes.map(function(t) { return '<th>' + esc(t) + '<br><span class="slot-count">' + backCols[t].length + '</span></th>'; }).join('') + '</tr>';
+            var maxBack = Math.max.apply(null, [1].concat(backTimes.map(function(t) { return backCols[t].length; })));
+            var backHtml = '';
+            for (var j = 0; j < maxBack; j++) {
+                backHtml += '<tr><td class="num-col">' + (j + 1) + '</td>';
+                backTimes.forEach(function(t) {
+                    var item = backCols[t][j];
+                    if (item && isAdmin) {
+                        backHtml += '<td><button class="del-cell-btn" onclick="askDeleteOne(\'' + esc(item.id) + '\',\'' + esc(item.name) + '\')">' + esc(item.name) + '<span class="del-badge">× حذف</span></button></td>';
+                    } else {
+                        backHtml += '<td>' + (item ? esc(item.name) : '') + '</td>';
+                    }
+                });
+                backHtml += '</tr>';
+            }
+            document.getElementById('backBody').innerHTML = backHtml;
+        }
+
+        function updateAdminUI() {
+            var panel = document.getElementById('adminPanel');
+            var btn = document.getElementById('adminTopBtn');
+            var gh = document.getElementById('goAdminHint');
+            var bh = document.getElementById('backAdminHint');
+            if (isAdmin) {
+                panel.classList.remove('hidden'); gh.classList.remove('hidden'); bh.classList.remove('hidden');
+                btn.textContent = '🔓 لوحة التحكم'; renderAdminTags();
+            } else {
+                panel.classList.add('hidden'); gh.classList.add('hidden'); bh.classList.add('hidden');
+                btn.textContent = '🔒 دخول المدير';
+            }
+            renderScheduleUI();
+            renderTables();
+        }
+
+        async function toggleManualLock(key) {
+            if (!isAdmin) return;
+            controls[key] = !controls[key];
+            try { if (fbReady && fbOps) await fbOps.saveControls(controls); renderScheduleUI(); showToast('تم تحديث القفل', 'success'); }
+            catch (e) { showToast('تعذر حفظ القفل', 'error'); }
+        }
+
+        async function manualCycleReset() {
+            if (!isAdmin) return;
+            var s = getScheduleStatus(new Date(), controls);
+            try {
+                if (fbReady && fbOps) { await fbOps.clearBookings(); controls.activeCycleKey = s.cycleKey; await fbOps.saveControls(controls); }
+                else { bookings = []; renderTables(); }
+                showToast('تم تصفير الدورة (' + s.cycleKey + ')', 'info');
+            } catch (e) { showToast('تعذر التصفير', 'error'); }
+        }
+
+        async function addBooking(e) {
+            e.preventDefault();
+            var s = getScheduleStatus(new Date(), controls);
+            if (!s.goOpen && !s.returnOpen) { showToast('الحجز مغلق حالياً', 'error'); return; }
+            var inp = document.getElementById('nameInput');
+            var name = inp.value.trim();
+            var go = document.getElementById('goSelect').value;
+            var back = document.getElementById('backSelect').value;
+            if (!name) { showToast('اكتب الاسم الثلاثي أولاً', 'error'); inp.focus(); return; }
+            var btn = document.getElementById('bookBtn');
+            btn.disabled = true;
+            try {
+                if (fbReady && fbOps) { await fbOps.addBooking({ name: name, go: go, back: back, cycleKey: s.cycleKey, createdAt: Date.now() }); }
+                else { bookings.push({ id: 'local_' + Date.now(), name: name, go: go, back: back, cycleKey: s.cycleKey, createdAt: Date.now() }); renderTables(); }
+                inp.value = '';
+                showToast('تم حجز "' + name + '" بنجاح', 'success');
+            } catch (err) { showToast('تعذر حفظ الحجز', 'error'); }
+            finally { renderScheduleUI(); }
+        }
+
+        function handleAdminBtn() {
+            if (isAdmin) document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+            else { document.getElementById('loginPassInput').value = ''; document.getElementById('loginModal').classList.remove('hidden'); }
+        }
+        function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+        function submitLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('loginPassInput').value.trim() === adminPassword) {
+                isAdmin = true; closeLoginModal(); updateAdminUI(); showToast('أهلاً بك في لوحة التحكم', 'success');
+            } else { showToast('كلمة المرور غير صحيحة', 'error'); }
+        }
+        function logoutAdmin() { isAdmin = false; updateAdminUI(); showToast('تم الخروج', 'info'); }
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+
+        function askDeleteOne(id, name) {
+            if (!isAdmin) return;
+            document.getElementById('confirmTitle').textContent = 'حذف راكب';
+            document.getElementById('confirmMsg').textContent = 'هل تريد حذف "' + name + '"؟';
+            document.getElementById('confirmOkBtn').onclick = async function() {
+                try {
+                    if (fbReady && fbOps) await fbOps.deleteBooking(id);
+                    else { bookings = bookings.filter(function(b) { return b.id !== id; }); renderTables(); }
+                    closeConfirmModal(); showToast('تم الحذف', 'info');
+                } catch (e) { showToast('تعذر الحذف', 'error'); }
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function openClearAllModal() {
+            if (!isAdmin || !bookings.length) return;
+            document.getElementById('confirmTitle').textContent = 'مسح جميع الحجوزات';
+            document.getElementById('confirmMsg').textContent = 'مسح كافة الحجوزات (' + bookings.length + ')؟';
+            document.getElementById('confirmOkBtn').onclick = async function() {
+                try {
+                    if (fbReady && fbOps) await fbOps.clearBookings();
+                    else { bookings = []; renderTables(); }
+                    closeConfirmModal(); showToast('تم المسح', 'info');
+                } catch (e) { showToast('تعذر المسح', 'error'); }
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        async function addTime(type) {
+            if (!isAdmin) return;
+            var inp = document.getElementById(type === 'go' ? 'newGoInput' : 'newBackInput');
+            var val = inp.value.trim();
+            if (!val) return;
+            var arr = type === 'go' ? goTimes : backTimes;
+            if (arr.indexOf(val) > -1) return;
+            if (type === 'go') goTimes = goTimes.concat([val]); else backTimes = backTimes.concat([val]);
+            try { if (fbReady && fbOps) await fbOps.saveSchedules({ go: goTimes, back: backTimes }); inp.value = ''; renderSelects(); renderAdminTags(); renderTables(); }
+            catch (e) { showToast('تعذر التحديث', 'error'); }
+        }
+
+        async function removeTime(type, val) {
+            if (!isAdmin) return;
+            var arr = type === 'go' ? goTimes : backTimes;
+            if (arr.length <= 1) return;
+            if (type === 'go') goTimes = goTimes.filter(function(t) { return t !== val; });
+            else backTimes = backTimes.filter(function(t) { return t !== val; });
+            try { if (fbReady && fbOps) await fbOps.saveSchedules({ go: goTimes, back: backTimes }); renderSelects(); renderAdminTags(); renderTables(); }
+            catch (e) { showToast('تعذر التحديث', 'error'); }
+        }
+
+        async function publishAnnouncement() {
+            if (!isAdmin) return;
+            var text = document.getElementById('adminAnnInput').value.trim();
+            var hrs = Number(document.getElementById('adminAnnDuration').value);
+            if (!text) return;
+            var data = { text: text, expiresAt: hrs > 0 ? Date.now() + hrs * 3600000 : null, active: true };
+            try { if (fbReady && fbOps) await fbOps.saveAnnouncement(data); announcement = data; renderAnnouncement(); document.getElementById('adminAnnInput').value = ''; }
+            catch (e) { showToast('تعذر النشر', 'error'); }
+        }
+
+        async function clearAnnouncement() {
+            if (!isAdmin) return;
+            var data = { text: '', expiresAt: null, active: false };
+            try { if (fbReady && fbOps) await fbOps.saveAnnouncement(data); announcement = data; renderAnnouncement(); }
+            catch (e) { showToast('تعذر الإزالة', 'error'); }
+        }
+
+        async function changePassword() {
+            if (!isAdmin) return;
+            var p = document.getElementById('newPassInput').value.trim();
+            if (p.length < 4) return;
+            try { if (fbReady && fbOps) await fbOps.savePassword(p); adminPassword = p; document.getElementById('newPassInput').value = ''; showToast('تم التغيير', 'success'); }
+            catch (e) { showToast('تعذر التغيير', 'error'); }
+        }
+
+        function copyTables() {
+            if (!bookings.length) return;
+            var txt = '🚌 *جدول حجوزات نقلة - بيرزيت*\n📊 الإجمالي: ' + bookings.length + '\n\n➡️ *الذهاب:*\n';
+            goTimes.forEach(function(t) {
+                var list = bookings.filter(function(b) { return b.go === t; }).map(function(b) { return b.name; });
+                txt += '• ' + t + ' (' + list.length + '): ' + (list.length ? list.join(' ، ') : '—') + '\n';
+            });
+            txt += '\n⬅️ *الإياب:*\n';
+            backTimes.forEach(function(t) {
+                var list = bookings.filter(function(b) { return b.back === t; }).map(function(b) { return b.name; });
+                txt += '• ' + t + ' (' + list.length + '): ' + (list.length ? list.join(' ، ') : '—') + '\n';
+            });
+            var ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('تم النسخ', 'success'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        renderSelects();
+        renderScheduleUI();
+        renderTables();
+        setInterval(renderScheduleUI, 30000);
+
+        (async function connectCloud() {
+            try {
+                var firebaseConfig = {
+                    apiKey: "AIzaSyAuwencIAgIgPaOsMRq5fDe5rb7Ei3yjp0",
+                    authDomain: "book-now-1c55e.firebaseapp.com",
+                    projectId: "book-now-1c55e",
+                    storageBucket: "book-now-1c55e.firebasestorage.app",
+                    messagingSenderId: "444975424168",
+                    appId: "1:444975424168:web:fd054077d1e5dc0160989d",
+                    measurementId: "G-9M11VE5G2J"
+                };
+                var mods = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                ]);
+                var initializeApp = mods[0].initializeApp, authMod = mods[1], fsMod = mods[2];
+                var app = initializeApp(firebaseConfig);
+                var auth = authMod.getAuth(app);
+                var db = fsMod.getFirestore(app);
+                try { await authMod.signInAnonymously(auth); } catch (_) {}
+
+                fbOps = {
+                    addBooking: function(d) { return fsMod.addDoc(fsMod.collection(db, 'bookings'), d); },
+                    deleteBooking: function(id) { return fsMod.deleteDoc(fsMod.doc(db, 'bookings', id)); },
+                    clearBookings: async function() {
+                        var s = await fsMod.getDocs(fsMod.collection(db, 'bookings'));
+                        await Promise.all(s.docs.map(function(d) { return fsMod.deleteDoc(d.ref); }));
+                    },
+                    saveSchedules: function(d) { return fsMod.setDoc(fsMod.doc(db, 'settings', 'schedules'), d); },
+                    saveAnnouncement: function(d) { return fsMod.setDoc(fsMod.doc(db, 'settings', 'announcement'), d); },
+                    saveControls: function(d) { return fsMod.setDoc(fsMod.doc(db, 'settings', 'controls'), d); },
+                    savePassword: function(p) { return fsMod.setDoc(fsMod.doc(db, 'settings', 'admin'), { password: p }); }
+                };
+                fbReady = true;
+                setStatus('live', 'متصل ومباشر للجميع');
+
+                fsMod.onSnapshot(fsMod.collection(db, 'bookings'), function(snap) {
+                    bookings = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+                    renderTables();
+                }, function() { setStatus('offline', 'تحقق من قواعد Firestore'); });
+
+                fsMod.onSnapshot(fsMod.doc(db, 'settings', 'schedules'), function(snap) {
+                    if (snap.exists()) {
+                        var d = snap.data();
+                        if (Array.isArray(d.go) && d.go.length) goTimes = d.go;
+                        if (Array.isArray(d.back) && d.back.length) backTimes = d.back;
+                        renderSelects(); renderAdminTags(); renderTables();
+                    }
+                });
+
+                fsMod.onSnapshot(fsMod.doc(db, 'settings', 'controls'), function(snap) {
+                    if (snap.exists()) controls = Object.assign({}, controls, snap.data());
+                    renderScheduleUI();
+                });
+
+                fsMod.onSnapshot(fsMod.doc(db, 'settings', 'announcement'), function(snap) {
+                    announcement = snap.exists() ? snap.data() : { text: '', expiresAt: null, active: false };
+                    renderAnnouncement();
+                });
+
+                fsMod.onSnapshot(fsMod.doc(db, 'settings', 'admin'), function(snap) {
+                    if (snap.exists() && snap.data().password) adminPassword = String(snap.data().password);
+                });
+            } catch (err) {
+                setStatus('offline', 'وضع محلي (تعذر الاتصال)');
+            }
+        })();
+    </script>
+</body>
+</html>
