@@ -327,6 +327,27 @@
             th, td { border: 1px solid #333 !important; padding: 4px; color: #000 !important; background: #fff !important; }
             th.num-col, td.num-col { width: 26px; background: #f1f5f9 !important; }
         }
+    
+        .gps-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .gps-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .gps-coords { font-size: 12px; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-family: monospace; direction: ltr; text-align: left; }
+        .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .pkg-tile { background: linear-gradient(135deg, #14532d, #15803d); color: #fff; border-radius: 14px; padding: 12px; cursor: pointer; border: 2px solid transparent; transition: transform .15s ease; }
+        .pkg-tile:hover { transform: translateY(-2px); }
+        .pkg-tile.active { border-color: #fde68a; box-shadow: 0 6px 16px rgba(21,128,61,.25); }
+        .pkg-tile strong { display: block; font-size: 14px; font-weight: 800; }
+        .pkg-tile span { display: block; font-size: 13px; color: #fde68a; font-weight: 800; margin-top: 2px; }
+        .pkg-tile small { display: block; font-size: 11px; color: #dcfce7; margin-top: 4px; }
+        .ad-media-wrap { max-height: none !important; background: #0f172a; }
+        .ad-media-wrap img, .ad-media-wrap video { max-height: 440px !important; object-fit: contain !important; cursor: zoom-in; }
+        .lightbox-overlay { position: fixed; inset: 0; background: rgba(2,6,23,.92); z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+        .lightbox-stage { width: 100%; max-width: 920px; max-height: 76vh; display: flex; align-items: center; justify-content: center; overflow: auto; border-radius: 14px; background: #0f172a; border: 1px solid #334155; }
+        .lightbox-stage.layers-horizontal { flex-direction: row; gap: 10px; padding: 10px; }
+        .lightbox-stage.layers-vertical { flex-direction: column; gap: 10px; padding: 10px; }
+        .lightbox-stage img, .lightbox-stage video { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 10px; }
+        .lightbox-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .student-gps-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+
     </style>
 </head>
 <body>
@@ -399,7 +420,17 @@
                         <input id="adUrlInput" type="url" class="admin-input" placeholder="رابط مباشر للصورة/الفيديو (URL)">
                         <input id="adLinkInput" type="url" class="admin-input" placeholder="رابط عند الضغط (واتساب/موقع)">
                     </div>
-                    <button class="btn-sm btn-purple" style="width:100%;" onclick="publishGlobalAd()">+ نشر الإعلان في جميع النسخ</button>
+                    
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="adRegionInput" type="text" class="admin-input" placeholder="المنطقة / القرب (مثال: رام الله، بيتين، الكل)">
+                        <input id="adExpiresHoursInput" type="number" min="0" step="0.5" class="admin-input" placeholder="مدة الظهور بالساعات (0 = دائم)">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <label style="display:flex; align-items:center; gap:6px; color:#ddd6fe; margin:0;"><input id="adRandomInput" type="checkbox" checked> إظهار عشوائي ضمن المنطقة</label>
+                        <input id="adEditIdInput" type="hidden">
+                    </div>
+                    <button id="publishAdBtn" class="btn-sm btn-purple" style="width:100%;" onclick="publishGlobalAd()">+ نشر الإعلان في جميع النسخ</button>
+
                 </div>
 
                 <div class="master-box">
@@ -463,7 +494,35 @@
         <!-- الإعلانات المحمولة (صور وفيديو) -->
         <section id="globalAdsFeed" class="ads-feed no-print"></section>
 
-        <!-- إعلان المشرف -->
+        
+                <!-- إدارة الباقات (إضافة / تعديل / حذف) -->
+                <div class="admin-box green-title">
+                    <h3>🎟️ إدارة الباقات (إضافة وتعديل)</h3>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="pkgTitleInput" type="text" class="admin-input" placeholder="اسم الباقة (مثال: اشتراك شهري)">
+                        <input id="pkgPriceInput" type="text" class="admin-input" placeholder="السعر (مثال: 120 شيكل)">
+                    </div>
+                    <div class="inline-flex" style="margin-bottom:8px;">
+                        <input id="pkgDescInput" type="text" class="admin-input" style="flex:1;" placeholder="تفاصيل الباقة (مثال: ذهاب وإياب يومي)">
+                        <input id="pkgEditIdInput" type="hidden">
+                        <button class="btn-sm btn-green" onclick="savePackageItem()">حفظ الباقة</button>
+                    </div>
+                    <div id="adminPackagesList">لا توجد باقات حالياً.</div>
+                </div>
+
+                <!-- مواقع الطلاب المرسلة للمشرف -->
+                <div class="admin-box blue-title">
+                    <h3>📍 مواقع الطلاب المرسلة إليك (مؤقتة)</h3>
+                    <div id="adminStudentLocations">لا توجد مواقع نشطة من الطلاب حالياً.</div>
+                </div>
+
+                <!-- تأكيد أوقات التصفير التلقائي -->
+                <div class="admin-box gray-title">
+                    <h3>⏱️ تأكيد أوقات التصفير التلقائي للحجز</h3>
+                    <div id="resetScheduleSummary" style="font-size:12px; color:#e2e8f0;">وقت التصفير اليومي: 17:30 | نافذة الحجز: 18:00 - 17:29</div>
+                </div>
+
+                <!-- إعلان المشرف -->
         <section id="annBanner" class="announcement hidden">
             <div class="ann-icon">📢</div>
             <div class="ann-body">
@@ -491,7 +550,7 @@
                     <h2>🛠️ لوحة تحكم المشرف</h2>
                     <p id="lineBadgeText">النسخة: --</p>
                 </div>
-                <button class="btn-sm btn-red" onclick="logoutAdmin()">خروج</button>
+                <div class="inline-flex"><button class="btn-sm btn-amber" onclick="openSupervisorSetupModal()">تغيير الاسم/الرمز</button><button class="btn-sm btn-red" onclick="logoutAdmin()">خروج</button></div>
             </div>
             <div class="admin-body">
                 <div class="btn-row">
@@ -567,6 +626,29 @@
         </section>
 
         <!-- بطاقة تسجيل الحساب / حجز المقعد -->
+        
+        <!-- تتبع الحافلة عبر GPS -->
+        <section class="card gps-card no-print" id="busGpsCard">
+            <div class="gps-head">
+                <span class="card-title-left" style="font-size:15px; font-weight:800; color:var(--ink);">🛰️ تتبع الحافلة المباشر (GPS)</span>
+                <div class="inline-flex">
+                    <button id="busGpsToggleBtn" class="btn-sm btn-green hidden" onclick="toggleBusGpsBroadcast()">📡 بث موقع الحافلة</button>
+                    <a id="busMapsLink" class="btn-sm btn-blue hidden" style="text-decoration:none;" target="_blank" rel="noopener">فتح في الخرائط</a>
+                </div>
+            </div>
+            <div id="busGpsStatus" style="font-size:12px; color:var(--muted); font-weight:700;">في انتظار تحديث موقع الحافلة من المشرف...</div>
+            <div id="busGpsCoords" class="gps-coords hidden">LAT: -- , LNG: --</div>
+        </section>
+
+        <!-- الباقات التي يضيفها أو يعدلها المشرف -->
+        <section class="card card-pad no-print" id="packagesCard">
+            <div class="card-title">
+                <span class="card-title-left">🎟️ الباقات المتاحة</span>
+                <span id="selectedPkgLabel" style="font-size:12px; color:var(--brand); font-weight:800;"></span>
+            </div>
+            <div id="packagesGrid" class="pkg-grid">لا توجد باقات مضافة بعد.</div>
+        </section>
+
         <section class="card card-pad booking-card">
             <div class="card-title">
                 <span class="card-title-left">حجز مقعد جديد</span>
@@ -598,6 +680,22 @@
                         </select>
                     </div>
                 </div>
+                
+                <div class="student-gps-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:12px; font-weight:800; color:#1e3a8a;">📍 إرسال موقعي للمشرف (مع توقيت)</span>
+                        <div class="inline-flex">
+                            <select id="studentGpsDuration" style="padding:5px 8px; font-size:12px; width:auto;">
+                                <option value="15">15 دقيقة</option>
+                                <option value="30">30 دقيقة</option>
+                                <option value="60">ساعة واحدة</option>
+                            </select>
+                            <button type="button" id="studentGpsBtn" class="btn-sm btn-blue" style="padding:6px 10px; font-size:12px;" onclick="toggleStudentGpsShare()">إرسال موقعي</button>
+                        </div>
+                    </div>
+                    <div id="studentGpsStatus" style="font-size:11px; color:#334155;">غير مرسل حالياً.</div>
+                </div>
+
                 <button id="bookBtn" type="submit" class="btn-primary">تأكيد الحجز / تسجيل الحساب ✅</button>
             </form>
         </section>
@@ -659,6 +757,17 @@
         </div>
     </div>
 
+    
+    <div id="adLightbox" class="lightbox-overlay hidden" onclick="if(event.target===this)closeAdLightbox()">
+        <div class="lightbox-toolbar">
+            <button class="btn-sm btn-slate" onclick="setLightboxLayout('normal')">عرض كامل</button>
+            <button class="btn-sm btn-purple" onclick="setLightboxLayout('layers-horizontal')">طبقات أفقية</button>
+            <button class="btn-sm btn-blue" onclick="setLightboxLayout('layers-vertical')">طبقات عمودية</button>
+            <button class="btn-sm btn-red" onclick="closeAdLightbox()">إغلاق ✕</button>
+        </div>
+        <div id="adLightboxStage" class="lightbox-stage"></div>
+    </div>
+
     <div id="loginModal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="modal-icon">🔒</div>
@@ -669,6 +778,24 @@
                 <div class="btn-row">
                     <button type="submit" class="btn-sm btn-green">دخول</button>
                     <button type="button" class="btn-sm btn-slate" onclick="closeLoginModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="supervisorSetupModal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-icon">🛡️</div>
+            <h4>تحديث بيانات المشرف وخصوصيته</h4>
+            <p>يمكنك تغيير اسمك وكلمة المرور مع تأكيدها لحماية حسابك</p>
+            <form onsubmit="saveSupervisorCredentials(event)">
+                <input id="supSetupName" type="text" placeholder="اسم المشرف" style="margin-bottom:8px;">
+                <input id="supSetupPass" type="password" placeholder="كلمة المرور الجديدة" style="margin-bottom:8px;">
+                <input id="supSetupPassConfirm" type="password" placeholder="تأكيد كلمة المرور" style="margin-bottom:12px;">
+                <div class="btn-row">
+                    <button type="submit" class="btn-sm btn-green">حفظ وتثبيت</button>
+                    <button type="button" class="btn-sm btn-slate" onclick="closeSupervisorSetupModal()">لاحقاً</button>
                 </div>
             </form>
         </div>
@@ -998,7 +1125,304 @@
                 adminQuickCode = supCode;
                 adminPassword = supPass;
                 supervisorProfile.name = supName;
-                renderSupervisorHeader();
+                
+        var packages = [];
+        var selectedPackageId = '';
+        var busLocation = null;
+        var busWatchId = null;
+        var studentLocations = {};
+        var studentWatchId = null;
+        var studentGpsTimer = null;
+        var userRegion = (safeStorageGet('tariqak_user_region_' + LINE_ID) || '').trim();
+        var lightboxItems = [];
+
+        try {
+            packages = JSON.parse(safeStorageGet('tariqak_packages_' + LINE_ID) || '[]');
+            busLocation = JSON.parse(safeStorageGet('tariqak_bus_gps_' + LINE_ID) || 'null');
+            studentLocations = JSON.parse(safeStorageGet('tariqak_student_gps_' + LINE_ID) || '{}');
+        } catch (e) {}
+
+        function renderPackages() {
+            var grid = document.getElementById('packagesGrid');
+            var admList = document.getElementById('adminPackagesList');
+            var lbl = document.getElementById('selectedPkgLabel');
+            if (!packages.length) {
+                packages = [
+                    { id: 'pkg-default-1', title: 'اشتراك أسبوعي', price: '35 شيكل', desc: 'ذهاب وإياب طوال الأسبوع' },
+                    { id: 'pkg-default-2', title: 'اشتراك شهري', price: '120 شيكل', desc: 'أفضل توفير للطلاب' }
+                ];
+            }
+            if (grid) {
+                grid.innerHTML = packages.map(function(p) {
+                    var active = (p.id === selectedPackageId) ? ' active' : '';
+                    return '<div class="pkg-tile' + active + '" onclick="selectPackage('' + esc(p.id) + '')">' +
+                        '<strong>' + esc(p.title) + '</strong><span>' + esc(p.price) + '</span><small>' + esc(p.desc || '') + '</small></div>';
+                }).join('');
+            }
+            if (lbl) {
+                var sel = packages.find(function(p) { return p.id === selectedPackageId; });
+                lbl.textContent = sel ? ('الباقة المختارة: ' + sel.title) : '';
+            }
+            if (admList) {
+                admList.innerHTML = packages.map(function(p) {
+                    return '<div class="req-row"><div><strong>' + esc(p.title) + '</strong> — ' + esc(p.price) + '</div>' +
+                        '<div class="inline-flex"><button class="btn-sm btn-amber" onclick="editPackageItem('' + esc(p.id) + '')">تعديل</button>' +
+                        '<button class="btn-sm btn-red" onclick="deletePackageItem('' + esc(p.id) + '')">حذف</button></div></div>';
+                }).join('');
+            }
+        }
+        function selectPackage(id) {
+            selectedPackageId = id;
+            renderPackages();
+            showToast('تم اختيار الباقة', 'success');
+        }
+        function savePackageItem() {
+            if (!isAdmin) return;
+            var title = document.getElementById('pkgTitleInput').value.trim();
+            var price = document.getElementById('pkgPriceInput').value.trim();
+            var desc = document.getElementById('pkgDescInput').value.trim();
+            var editId = document.getElementById('pkgEditIdInput').value.trim();
+            if (!title || !price) { showToast('أدخل اسم الباقة والسعر', 'error'); return; }
+            if (editId) {
+                packages = packages.map(function(p) { return p.id === editId ? { id: editId, title: title, price: price, desc: desc } : p; });
+            } else {
+                packages.push({ id: 'PKG-' + Date.now(), title: title, price: price, desc: desc });
+            }
+            document.getElementById('pkgTitleInput').value = '';
+            document.getElementById('pkgPriceInput').value = '';
+            document.getElementById('pkgDescInput').value = '';
+            document.getElementById('pkgEditIdInput').value = '';
+            safeStorageSet('tariqak_packages_' + LINE_ID, JSON.stringify(packages));
+            if (fbReady && fbOps && fbOps.savePackages) fbOps.savePackages(packages).catch(function() {});
+            renderPackages();
+            showToast('تم حفظ الباقة', 'success');
+        }
+        function editPackageItem(id) {
+            var p = packages.find(function(x) { return x.id === id; });
+            if (!p) return;
+            document.getElementById('pkgTitleInput').value = p.title;
+            document.getElementById('pkgPriceInput').value = p.price;
+            document.getElementById('pkgDescInput').value = p.desc || '';
+            document.getElementById('pkgEditIdInput').value = p.id;
+        }
+        function deletePackageItem(id) {
+            if (!isAdmin) return;
+            packages = packages.filter(function(p) { return p.id !== id; });
+            safeStorageSet('tariqak_packages_' + LINE_ID, JSON.stringify(packages));
+            if (fbReady && fbOps && fbOps.savePackages) fbOps.savePackages(packages).catch(function() {});
+            renderPackages();
+        }
+
+        function renderBusGps() {
+            var btn = document.getElementById('busGpsToggleBtn');
+            var link = document.getElementById('busMapsLink');
+            var st = document.getElementById('busGpsStatus');
+            var coords = document.getElementById('busGpsCoords');
+            if (btn) {
+                if (isAdmin) btn.classList.remove('hidden'); else btn.classList.add('hidden');
+                btn.textContent = busWatchId ? '⏹ إيقاف بث GPS' : '📡 بث موقع الحافلة';
+            }
+            if (busLocation && busLocation.lat && busLocation.lng) {
+                if (st) st.textContent = 'آخر تحديث للحافلة: ' + new Date(busLocation.updatedAt || Date.now()).toLocaleTimeString('ar-EG');
+                if (coords) { coords.textContent = 'LAT: ' + Number(busLocation.lat).toFixed(5) + ' , LNG: ' + Number(busLocation.lng).toFixed(5); coords.classList.remove('hidden'); }
+                if (link) { link.href = 'https://maps.google.com/?q=' + busLocation.lat + ',' + busLocation.lng; link.classList.remove('hidden'); }
+            }
+        }
+        function toggleBusGpsBroadcast() {
+            if (!isAdmin || !navigator.geolocation) return;
+            if (busWatchId !== null) {
+                navigator.geolocation.clearWatch(busWatchId);
+                busWatchId = null;
+                renderBusGps();
+                showToast('تم إيقاف بث موقع الحافلة', 'info');
+                return;
+            }
+            busWatchId = navigator.geolocation.watchPosition(function(pos) {
+                busLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, updatedAt: Date.now() };
+                safeStorageSet('tariqak_bus_gps_' + LINE_ID, JSON.stringify(busLocation));
+                if (fbReady && fbOps && fbOps.saveBusGps) fbOps.saveBusGps(busLocation).catch(function() {});
+                renderBusGps();
+            }, function() { showToast('تعذر الوصول إلى GPS الحافلة', 'error'); }, { enableHighAccuracy: true });
+            renderBusGps();
+        }
+
+        function toggleStudentGpsShare() {
+            var st = document.getElementById('studentGpsStatus');
+            var btn = document.getElementById('studentGpsBtn');
+            if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS', 'error'); return; }
+            if (studentWatchId !== null) {
+                stopStudentGpsShare();
+                return;
+            }
+            var mins = Number(document.getElementById('studentGpsDuration').value || 15);
+            var expiresAt = Date.now() + mins * 60000;
+            var me = getCurrentStudent();
+            var labelName = (me && me.lockedName) ? me.lockedName : ('طالب ' + studentId.slice(-4));
+            studentWatchId = navigator.geolocation.watchPosition(function(pos) {
+                var loc = { studentId: studentId, name: labelName, lat: pos.coords.latitude, lng: pos.coords.longitude, expiresAt: expiresAt, updatedAt: Date.now() };
+                studentLocations[studentId] = loc;
+                safeStorageSet('tariqak_student_gps_' + LINE_ID, JSON.stringify(studentLocations));
+                if (fbReady && fbOps && fbOps.saveStudentGps) fbOps.saveStudentGps(studentId, loc).catch(function() {});
+                if (st) st.textContent = 'يتم إرسال موقعك للمشرف لمدة ' + mins + ' دقيقة.';
+            }, function() { showToast('تعذر تحديد موقعك', 'error'); }, { enableHighAccuracy: true });
+            if (btn) btn.textContent = 'إيقاف الإرسال';
+            if (studentGpsTimer) clearTimeout(studentGpsTimer);
+            studentGpsTimer = setTimeout(stopStudentGpsShare, mins * 60000);
+        }
+        function stopStudentGpsShare() {
+            if (studentWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(studentWatchId); studentWatchId = null; }
+            delete studentLocations[studentId];
+            safeStorageSet('tariqak_student_gps_' + LINE_ID, JSON.stringify(studentLocations));
+            if (fbReady && fbOps && fbOps.deleteStudentGps) fbOps.deleteStudentGps(studentId).catch(function() {});
+            var btn = document.getElementById('studentGpsBtn');
+            var st = document.getElementById('studentGpsStatus');
+            if (btn) btn.textContent = 'إرسال موقعي';
+            if (st) st.textContent = 'تم إيقاف إرسال الموقع.';
+            renderAdminStudentLocations();
+        }
+        function renderAdminStudentLocations() {
+            var box = document.getElementById('adminStudentLocations');
+            if (!box) return;
+            var now = Date.now();
+            var list = Object.keys(studentLocations).map(function(k) { return studentLocations[k]; }).filter(function(x) { return x && (!x.expiresAt || x.expiresAt > now); });
+            if (!list.length) { box.innerHTML = 'لا توجد مواقع نشطة من الطلاب حالياً.'; return; }
+            box.innerHTML = list.map(function(x) {
+                return '<div class="req-row"><div><strong>' + esc(x.name) + '</strong> (' + Number(x.lat).toFixed(4) + ', ' + Number(x.lng).toFixed(4) + ')</div>' +
+                    '<a class="btn-sm btn-blue" style="text-decoration:none;" target="_blank" href="https://maps.google.com/?q=' + x.lat + ',' + x.lng + '">خريطة</a></div>';
+            }).join('');
+        }
+
+        function openSupervisorSetupModal() {
+            document.getElementById('supSetupName').value = supervisorProfile.name || '';
+            document.getElementById('supSetupPass').value = '';
+            document.getElementById('supSetupPassConfirm').value = '';
+            document.getElementById('supervisorSetupModal').classList.remove('hidden');
+        }
+        function closeSupervisorSetupModal() { document.getElementById('supervisorSetupModal').classList.add('hidden'); }
+        function saveSupervisorCredentials(e) {
+            e.preventDefault();
+            var nm = document.getElementById('supSetupName').value.trim();
+            var p1 = document.getElementById('supSetupPass').value;
+            var p2 = document.getElementById('supSetupPassConfirm').value;
+            if (!nm) { showToast('أدخل اسم المشرف', 'error'); return; }
+            if (p1.length < 4) { showToast('كلمة المرور 4 خانات على الأقل', 'error'); return; }
+            if (p1 !== p2) { showToast('تأكيد كلمة المرور غير متطابق', 'error'); return; }
+            supervisorProfile.name = nm;
+            adminPassword = p1;
+            lineSupervisorAuth.supervisorName = nm;
+            lineSupervisorAuth.password = p1;
+            safeStorageSet('tariqak_line_auth_' + LINE_ID, JSON.stringify(lineSupervisorAuth));
+            if (fbReady && fbOps && fbOps.saveLineAuth) fbOps.saveLineAuth(LINE_ID, lineSupervisorAuth).catch(function() {});
+            closeSupervisorSetupModal();
+            renderSupervisorHeader();
+            updateAdminUI();
+            showToast('تم تحديث اسم المشرف وكلمة المرور بنجاح', 'success');
+        }
+
+        function openAdLightbox(adId) {
+            var active = globalAds.filter(function(a) { return a.active !== false; });
+            lightboxItems = active;
+            setLightboxLayout('normal');
+            document.getElementById('adLightbox').classList.remove('hidden');
+            var stage = document.getElementById('adLightboxStage');
+            var target = active.find(function(a) { return a.id === adId; }) || active[0];
+            if (!target) return;
+            if (target.type === 'video' && target.mediaUrl) {
+                stage.innerHTML = '<video src="' + esc(target.mediaUrl) + '" controls autoplay playsinline></video>';
+            } else if (target.mediaUrl) {
+                stage.innerHTML = '<img src="' + esc(target.mediaUrl) + '" alt="' + esc(target.title || '') + '">';
+            }
+        }
+        function setLightboxLayout(mode) {
+            var stage = document.getElementById('adLightboxStage');
+            stage.className = 'lightbox-stage' + (mode === 'normal' ? '' : (' ' + mode));
+            if (mode !== 'normal' && lightboxItems.length) {
+                stage.innerHTML = lightboxItems.map(function(a) {
+                    if (a.type === 'video' && a.mediaUrl) return '<video src="' + esc(a.mediaUrl) + '" controls playsinline muted></video>';
+                    return '<img src="' + esc(a.mediaUrl) + '" alt="' + esc(a.title || '') + '">';
+                }).join('');
+            }
+        }
+        function closeAdLightbox() { document.getElementById('adLightbox').classList.add('hidden'); }
+
+        // Override renderGlobalAds to support region/random/expiry/edit/lightbox
+        renderGlobalAds = function() {
+            var feed = document.getElementById('globalAdsFeed');
+            var now = Date.now();
+            var validAds = globalAds.filter(function(a) {
+                if (a.active === false) return false;
+                if (a.expiresAt && a.expiresAt <= now) return false;
+                if (a.region && userRegion && a.region !== 'الكل' && a.region.indexOf(userRegion) === -1 && userRegion.indexOf(a.region) === -1) return false;
+                return true;
+            });
+            var ordered = validAds.slice();
+            if (ordered.some(function(a) { return a.random !== false; })) {
+                ordered.sort(function() { return Math.random() - 0.5; });
+            }
+            if (feed) {
+                if (!ordered.length) feed.innerHTML = '';
+                else {
+                    feed.innerHTML = ordered.map(function(a) {
+                        var mediaHtml = a.type === 'video' && a.mediaUrl
+                            ? '<video src="' + esc(a.mediaUrl) + '" controls playsinline muted loop onclick="openAdLightbox('' + esc(a.id) + '')"></video>'
+                            : (a.mediaUrl ? '<img src="' + esc(a.mediaUrl) + '" alt="' + esc(a.title || '') + '" onclick="openAdLightbox('' + esc(a.id) + '')">' : '');
+                        var cta = a.linkUrl ? '<a class="ad-cta" href="' + esc(a.linkUrl) + '" target="_blank" rel="noopener">عرض التفاصيل</a>' : '';
+                        return '<article class="ad-card">' +
+                            (mediaHtml ? '<div class="ad-media-wrap">' + mediaHtml + '<span class="ad-label-top">إعلان • ' + esc(a.region || 'الكل') + '</span></div>' : '') +
+                            '<div class="ad-content"><div><h4>' + esc(a.title || 'إعلان') + '</h4>' + (a.desc ? '<p>' + esc(a.desc) + '</p>' : '') + '</div>' +
+                            '<div class="inline-flex"><button class="btn-sm btn-slate" onclick="openAdLightbox('' + esc(a.id) + '')">تكبير / طبقات</button>' + cta + '</div></div></article>';
+                    }).join('');
+                }
+            }
+            var mList = document.getElementById('masterAdsList');
+            if (mList) {
+                if (!globalAds.length) { mList.innerHTML = 'لا توجد إعلانات محمولة حالياً.'; return; }
+                mList.innerHTML = globalAds.map(function(a) {
+                    return '<div class="req-row"><div><strong>' + esc(a.title || '') + '</strong> (' + esc(a.region || 'الكل') + ')</div>' +
+                        '<div class="inline-flex"><button class="btn-sm btn-amber" onclick="editGlobalAd('' + esc(a.id) + '')">تعديل</button>' +
+                        '<button class="btn-sm btn-red" onclick="deleteGlobalAd('' + esc(a.id) + '')">حذف</button></div></div>';
+                }).join('');
+            }
+        };
+        function editGlobalAd(id) {
+            var a = globalAds.find(function(x) { return x.id === id; });
+            if (!a) return;
+            document.getElementById('adTitleInput').value = a.title || '';
+            document.getElementById('adDescInput').value = a.desc || '';
+            document.getElementById('adTypeSelect').value = a.type || 'image';
+            document.getElementById('adUrlInput').value = a.mediaUrl || '';
+            document.getElementById('adLinkInput').value = a.linkUrl || '';
+            document.getElementById('adRegionInput').value = a.region || 'الكل';
+            document.getElementById('adEditIdInput').value = a.id;
+            showToast('تم تحميل الإعلان للتعديل', 'info');
+        }
+        publishGlobalAd = function() {
+            if (!isMaster) return;
+            var title = document.getElementById('adTitleInput').value.trim();
+            var desc = document.getElementById('adDescInput').value.trim();
+            var type = document.getElementById('adTypeSelect').value;
+            var urlInput = document.getElementById('adUrlInput').value.trim();
+            var linkUrl = document.getElementById('adLinkInput').value.trim();
+            var region = document.getElementById('adRegionInput').value.trim() || 'الكل';
+            var hrs = Number(document.getElementById('adExpiresHoursInput').value || 0);
+            var editId = document.getElementById('adEditIdInput').value.trim();
+            var randomFlag = document.getElementById('adRandomInput').checked;
+            if (!title) { showToast('أدخل عنوان الإعلان', 'error'); return; }
+            var expiresAt = hrs > 0 ? (Date.now() + hrs * 3600000) : null;
+            var existing = editId ? globalAds.find(function(x) { return x.id === editId; }) : null;
+            var mediaUrl = urlInput || (existing ? existing.mediaUrl : '');
+            var item = { id: editId || ('AD-' + Date.now()), title: title, desc: desc, type: type, mediaUrl: mediaUrl, linkUrl: linkUrl, region: region, expiresAt: expiresAt, random: randomFlag, active: true, createdAt: Date.now() };
+            globalAds = editId ? globalAds.map(function(x) { return x.id === editId ? item : x; }) : [item].concat(globalAds);
+            document.getElementById('adEditIdInput').value = '';
+            saveAndSyncGlobalAds();
+            showToast('تم حفظ الإعلان', 'success');
+        };
+
+        renderPackages();
+        renderBusGps();
+        renderAdminStudentLocations();
+
+        renderSupervisorHeader();
             }
             renderMasterLines();
             if (fbReady && fbOps) {
@@ -1524,7 +1948,11 @@
                 saveMasterConfig: function(d) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'master'), d); },
                 saveGlobalAds: function(items) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'globalAds'), { items: items }); },
                 saveManagedLines: function(items) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'managedLines'), { items: items }); },
-                saveLineAuth: function(targetLineId, d) { return fsMod.setDoc(fsMod.doc(db, 'lines', targetLineId, 'settings', 'supervisorAuth'), d, { merge: true }); }
+                saveLineAuth: function(targetLineId, d) { return fsMod.setDoc(fsMod.doc(db, 'lines', targetLineId, 'settings', 'supervisorAuth'), d, { merge: true }); },
+                savePackages: function(items) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'packages'), { items: items }); },
+                saveBusGps: function(d) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'busGps'), d); },
+                saveStudentGps: function(sid, d) { return fsMod.setDoc(fsMod.doc(lineRef, 'studentLocations', sid), d); },
+                deleteStudentGps: function(sid) { return fsMod.deleteDoc(fsMod.doc(lineRef, 'studentLocations', sid)); }
             };
             fbReady = true;
             setStatus('live', 'متصل (' + LINE_ID + ')');
