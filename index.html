@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>طريقك - حجز المواصلات (جامعات ومدارس)</title>
+    <meta name="theme-color" content="#15803d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+    <style>
+        :root {
+            --brand: #15803d;
+            --brand-dark: #14532d;
+            --brand-light: #059669;
+            --back: #1d4ed8;
+            --master: #7c3aed;
+            --master-dark: #4c1d95;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --amber: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            line-height: 1.55;
+            padding-bottom: 44px;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+        .header {
+            background: linear-gradient(135deg, var(--brand-dark), var(--brand) 55%, var(--brand-light));
+            color: #ffffff;
+            padding: 13px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+        }
+        .header-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; user-select: none; }
+        .logo-box {
+            width: 42px; height: 42px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .brand h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
+        .supervisor-meta { font-size: 11px; color: #dcfce7; margin-top: 1px; }
+        .status-line { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #dcfce7; margin-top: 2px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #fcd34d; display: inline-block; }
+        .dot.live { background: #4ade80; animation: pulseDot 1.6s infinite; }
+        .dot.offline { background: #f87171; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .count-badge {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 12px; padding: 3px 10px; text-align: center; min-width: 50px;
+        }
+        .count-badge span { display: block; font-size: 9px; color: #dcfce7; line-height: 1.1; }
+        .count-badge strong { font-size: 16px; font-weight: 800; line-height: 1.2; }
+        .btn-admin-top {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            color: #ffffff; padding: 7px 12px; border-radius: 11px;
+            font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+        }
+        .btn-master-top {
+            background: var(--master);
+            border: 1px solid #c4b5fd;
+            color: #ffffff; padding: 7px 11px; border-radius: 11px;
+            font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+        }
+        .container { max-width: 780px; margin: 14px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 14px; }
+        .schedule-banner {
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
+            padding: 10px 14px; font-size: 12px; font-weight: 700; color: var(--ink);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .pill { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .pill.open { background: #dcfce7; color: #166534; }
+        .pill.closed { background: #fee2e2; color: #991b1b; }
+        .pill.reset { background: #fef3c7; color: #92400e; }
+        .pill.pending { background: #fef3c7; color: #92400e; }
+        .announcement {
+            background: #fffbeb; border: 1px solid #fcd34d; border-right: 5px solid var(--amber);
+            border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start;
+        }
+        .ann-icon {
+            font-size: 20px; background: #fef3c7; width: 36px; height: 36px;
+            border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ann-body { flex: 1; min-width: 0; }
+        .ann-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+        .ann-title { font-size: 12px; font-weight: 800; color: #92400e; }
+        .ann-timer { font-size: 11px; font-weight: 800; background: #fde68a; color: #78350f; padding: 2px 9px; border-radius: 20px; }
+        .ann-text { font-size: 13px; font-weight: 700; color: #1e293b; white-space: pre-line; word-break: break-word; }
+
+        /* تعليقات ومنشورات الطلاب المجهولة */
+        .anon-board {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-right: 5px solid var(--brand);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .anon-item {
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .anon-item p { font-size: 13px; color: #0f172a; font-weight: 600; white-space: pre-line; word-break: break-word; }
+        .anon-meta { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+        /* الإعلانات المحمولة (صور وفيديوهات) */
+        .ads-feed { display: flex; flex-direction: column; gap: 10px; }
+        .ad-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+            animation: fadeUp 0.25s ease;
+        }
+        .ad-media-wrap {
+            position: relative;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-height: 280px;
+            overflow: hidden;
+        }
+        .ad-media-wrap img,
+        .ad-media-wrap video {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+        .ad-label-top {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.72);
+            color: #fde68a;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .ad-content {
+            padding: 11px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ad-content h4 { font-size: 14px; font-weight: 800; color: var(--ink); }
+        .ad-content p { font-size: 12px; color: var(--muted); }
+        .ad-cta {
+            display: inline-block;
+            background: var(--master);
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 7px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .card {
+            background: var(--card); border-radius: 16px; border: 1px solid var(--line);
+            overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            animation: fadeUp 0.3s ease;
+        }
+        .card-pad { padding: 15px; }
+        .card-title { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .card-title-left { display: flex; align-items: center; gap: 8px; }
+        .card-title-left::before { content: ""; width: 4px; height: 18px; background: var(--brand); border-radius: 4px; display: inline-block; }
+
+        .account-banner {
+            border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
+        }
+        .account-banner.pending { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+        .account-banner.approved { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+        .account-banner.rejected { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+        .packages-row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; -webkit-overflow-scrolling: touch; }
+        .pkg-circle {
+            flex: 0 0 auto; width: 90px; height: 90px; border-radius: 50%;
+            color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 6px; border: 3px solid rgba(255,255,255,0.9);
+            box-shadow: 0 5px 14px rgba(0,0,0,0.16); cursor: pointer;
+            transition: transform 0.18s ease;
+        }
+        .pkg-circle:hover { transform: translateY(-3px); }
+        .pkg-circle strong { font-size: 12px; line-height: 1.15; }
+        .pkg-circle span { font-size: 12px; font-weight: 800; margin-top: 2px; }
+        .pkg-circle small { font-size: 9px; background: rgba(0,0,0,0.22); padding: 1px 7px; border-radius: 999px; margin-top: 2px; }
+        .wallet-box {
+            display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+            background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 12px;
+        }
+        .qr-canvas { width: 108px; height: 108px; background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; }
+        @media (max-width: 480px) { .wallet-box { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+        label.go-lbl { color: var(--brand); }
+        label.back-lbl { color: var(--back); }
+        input[type="text"], input[type="password"], input[type="number"], input[type="time"], input[type="url"], input[type="file"], select, textarea {
+            width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 12px;
+            font-size: 15px; font-family: inherit; background: #f8fafc; color: var(--ink); outline: none;
+        }
+        input[readonly] { background: #e2e8f0; color: #334155; cursor: not-allowed; }
+        select.go-select { background: #f0fdf4; border-color: #86efac; color: var(--brand-dark); font-weight: 800; }
+        select.back-select { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; font-weight: 800; }
+        .btn-primary {
+            width: 100%; padding: 12px; background: linear-gradient(135deg, var(--brand), var(--brand-light));
+            color: #ffffff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800;
+            font-family: inherit; cursor: pointer;
+        }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; background: #64748b; }
+        .tables-grid { display: flex; flex-direction: column; gap: 14px; }
+        .table-header { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+        .table-header.go { background: #f0fdf4; border-bottom-color: #bbf7d0; color: #166534; }
+        .table-header.back { background: #eff6ff; border-bottom-color: #bfdbfe; color: #1e40af; }
+        .table-header h3 { font-size: 15px; font-weight: 800; }
+        .admin-hint { font-size: 11px; font-weight: 800; background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 8px; }
+        .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 340px; }
+        th, td { border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); padding: 9px 4px; text-align: center; vertical-align: top; font-size: 12px; word-break: break-word; }
+        th:last-child, td:last-child { border-left: none; }
+        th.num-col, td.num-col { width: 32px; background: #f1f5f9; font-weight: 800; color: var(--muted); }
+        table.go-table th { background: var(--brand); color: #ffffff; border-left-color: #16a34a; font-weight: 800; }
+        table.back-table th { background: var(--back); color: #ffffff; border-left-color: #2563eb; font-weight: 800; }
+        .slot-count { display: inline-block; margin-top: 3px; background: rgba(255, 255, 255, 0.22); padding: 1px 8px; border-radius: 10px; font-size: 10px; }
+        .my-booking { color: var(--brand); font-weight: 800; }
+        .reserved-booking { color: #64748b; font-weight: 700; }
+        .del-cell-btn { width: 100%; background: transparent; border: none; font-family: inherit; font-size: 12px; color: var(--ink); cursor: pointer; padding: 2px; border-radius: 6px; }
+        .del-badge { display: block; font-size: 10px; font-weight: 800; color: #dc2626; margin-top: 2px; }
+
+        /* لوحات الإدارة */
+        .admin-panel { background: #0f172a; color: #f8fafc; border-radius: 16px; border: 1px solid #334155; overflow: hidden; }
+        .master-panel { background: #1e1b4b; color: #f8fafc; border-radius: 16px; border: 1px solid #5b21b6; overflow: hidden; }
+        .admin-panel-head { background: #1e293b; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; }
+        .master-panel-head { background: #2e1065; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #5b21b6; }
+        .admin-panel-head h2 { font-size: 15px; color: #34d399; font-weight: 800; }
+        .master-panel-head h2 { font-size: 15px; color: #c4b5fd; font-weight: 800; }
+        .admin-panel-head p, .master-panel-head p { font-size: 11px; color: #cbd5e1; }
+        .admin-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .admin-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+        .master-box { background: #2e1065; border: 1px solid #5b21b6; border-radius: 12px; padding: 12px; }
+        .admin-box h3, .master-box h3 { font-size: 13px; font-weight: 800; margin-bottom: 8px; color: #fbbf24; }
+        .admin-box.blue-title h3 { color: #38bdf8; }
+        .admin-box.green-title h3 { color: #34d399; }
+        .admin-box.gray-title h3 { color: #cbd5e1; }
+        .admin-input { background: #0f172a !important; border-color: #475569 !important; color: #ffffff !important; font-size: 13px !important; padding: 9px 10px !important; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn-sm { padding: 9px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer; color: #ffffff; }
+        .btn-green { background: #059669; }
+        .btn-red { background: #dc2626; }
+        .btn-amber { background: #f59e0b; color: #0f172a; }
+        .btn-slate { background: #475569; }
+        .btn-blue { background: #2563eb; }
+        .btn-purple { background: #7c3aed; }
+        .inline-flex { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .time-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .time-tag.go { background: #064e3b; color: #a7f3d0; border: 1px solid #047857; }
+        .time-tag.back { background: #1e3a8a; color: #bfdbfe; border: 1px solid #1d4ed8; }
+        .time-tag button { background: transparent; border: none; color: #fca5a5; font-weight: 800; cursor: pointer; font-size: 14px; }
+        .req-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 6px; font-size: 12px; flex-wrap: wrap; }
+        .hidden { display: none !important; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); }
+        .modal-box { background: #ffffff; width: 100%; max-width: 340px; border-radius: 16px; padding: 20px; text-align: center; }
+        .modal-icon { font-size: 30px; margin-bottom: 6px; }
+        .modal-box h4 { font-size: 17px; font-weight: 800; margin-bottom: 4px; color: var(--ink); }
+        .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+        #toastBox { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 360px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+        .toast { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #ffffff; text-align: center; }
+        .toast.success { background: var(--brand); }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #334155; }
+        .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 6px; }
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0; direction: rtl; }
+            .header, .schedule-banner, .announcement, .anon-board, .ads-feed, .master-panel, .admin-panel, .booking-card, .no-print, .footer-note, .admin-hint, .modal-overlay, #toastBox { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .tables-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px; align-items: start; }
+            .card { border: 1px solid #333; box-shadow: none; border-radius: 6px; }
+            .scroll-x { overflow: visible; }
+            table { min-width: 0; width: 100%; font-size: 11px; }
+            th, td { border: 1px solid #333 !important; padding: 4px; color: #000 !important; background: #fff !important; }
+            th.num-col, td.num-col { width: 26px; background: #f1f5f9 !important; }
+        }
+    
+        .gps-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .gps-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .gps-coords { font-size: 12px; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-family: monospace; direction: ltr; text-align: left; }
+        .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .pkg-tile { background: linear-gradient(135deg, #14532d, #15803d); color: #fff; border-radius: 14px; padding: 12px; cursor: pointer; border: 2px solid transparent; transition: transform .15s ease; }
+        .pkg-tile:hover { transform: translateY(-2px); }
+        .pkg-tile.active { border-color: #fde68a; box-shadow: 0 6px 16px rgba(21,128,61,.25); }
+        .pkg-tile strong { display: block; font-size: 14px; font-weight: 800; }
+        .pkg-tile span { display: block; font-size: 13px; color: #fde68a; font-weight: 800; margin-top: 2px; }
+        .pkg-tile small { display: block; font-size: 11px; color: #dcfce7; margin-top: 4px; }
+        .ad-media-wrap { max-height: none !important; background: #0f172a; }
+        .ad-media-wrap img, .ad-media-wrap video { max-height: 440px !important; object-fit: contain !important; cursor: zoom-in; }
+        .lightbox-overlay { position: fixed; inset: 0; background: rgba(2,6,23,.92); z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+        .lightbox-stage { width: 100%; max-width: 920px; max-height: 76vh; display: flex; align-items: center; justify-content: center; overflow: auto; border-radius: 14px; background: #0f172a; border: 1px solid #334155; }
+        .lightbox-stage.layers-horizontal { flex-direction: row; gap: 10px; padding: 10px; }
+        .lightbox-stage.layers-vertical { flex-direction: column; gap: 10px; padding: 10px; }
+        .lightbox-stage img, .lightbox-stage video { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 10px; }
+        .lightbox-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .student-gps-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-box">🚌</div>
+                <div>
+                    <h1 id="pageTitle">طريقك</h1>
+                    <div id="headerSupervisorInfo" class="supervisor-meta hidden"></div>
+                    <div class="status-line">
+                        <span id="liveDot" class="dot"></span>
+                        <span id="liveText">جاهز (وضع محلي)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="count-badge">
+                    <span>الركاب</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+                <button id="masterTopBtn" class="btn-master-top hidden" onclick="scrollToId('masterPanel')">👑 المدير</button>
+                <button id="adminTopBtn" class="btn-admin-top hidden" onclick="handleAdminBtn()">🔓 المشرف</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- لوحة المدير العام لتطبيق طريقك -->
+        <section id="masterPanel" class="master-panel hidden no-print">
+            <div class="master-panel-head">
+                <div>
+                    <h2 id="masterPanelHeading">👑 لوحة المدير العام — طريقك</h2>
+                    <p>توليد وحذف النسخ، الإعلانات المحمولة، وإعدادات حساب المدير</p>
+                </div>
+                <button class="btn-sm btn-red" onclick="logoutMaster()">خروج المدير</button>
+            </div>
+            <div class="admin-body">
+                <!-- تعديل اسم المدير ورمز الدخول وكلمة المرور -->
+                <div class="master-box">
+                    <h3>👤 إعدادات حساب المدير (الاسم ورمز الدخول)</h3>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="masterNameInput" type="text" class="admin-input" placeholder="اسم المدير (مثال: أبو البراء)">
+                        <input id="masterQuickCodeInput" type="text" class="admin-input" placeholder="رمز الدخول السريع للمدير">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="masterPassInput" type="password" class="admin-input" placeholder="كلمة مرور جديدة (اختياري)">
+                        <button class="btn-sm btn-green" onclick="saveMasterCredentials()">حفظ بيانات المدير</button>
+                    </div>
+                </div>
+
+                <!-- الإعلانات المحمولة (صور وفيديو) -->
+                <div class="master-box">
+                    <h3>📢 نشر إعلان محمول (يظهر في جميع النسخ)</h3>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="adTitleInput" type="text" class="admin-input" placeholder="عنوان الإعلان">
+                        <select id="adTypeSelect" class="admin-input" onchange="toggleAdInputs()">
+                            <option value="image">صورة إعلانية</option>
+                            <option value="video">فيديو إعلاني</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <input id="adDescInput" type="text" class="admin-input" placeholder="وصف مختصر للإعلان...">
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <label style="color:#ddd6fe;">رفع صورة/فيديو قصير أو وضع رابط مباشر:</label>
+                        <input id="adFileInput" type="file" class="admin-input" accept="image/*,video/*">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="adUrlInput" type="url" class="admin-input" placeholder="رابط مباشر للصورة/الفيديو (URL)">
+                        <input id="adLinkInput" type="url" class="admin-input" placeholder="رابط عند الضغط (واتساب/موقع)">
+                    </div>
+                    
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="adRegionInput" type="text" class="admin-input" placeholder="المنطقة / القرب (مثال: رام الله، بيتين، الكل)">
+                        <input id="adExpiresHoursInput" type="number" min="0" step="0.5" class="admin-input" placeholder="مدة الظهور بالساعات (0 = دائم)">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <label style="display:flex; align-items:center; gap:6px; color:#ddd6fe; margin:0;"><input id="adRandomInput" type="checkbox" checked> إظهار عشوائي ضمن المنطقة</label>
+                        <input id="adEditIdInput" type="hidden">
+                    </div>
+                    <button id="publishAdBtn" class="btn-sm btn-purple" style="width:100%;" onclick="publishGlobalAd()">+ نشر الإعلان في جميع النسخ</button>
+
+                </div>
+
+                <div class="master-box">
+                    <h3>📋 الإعلانات المحمولة المنشورة</h3>
+                    <div id="masterAdsList">لا توجد إعلانات محمولة حالياً.</div>
+                </div>
+
+                <!-- توليد وحذف نسخ/حسابات الجامعات والمدارس -->
+                <div class="master-box">
+                    <h3>🏫 توليد نسخة جديدة لمشرف (جامعة / مدرسة / خط)</h3>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <select id="mOrgType" class="admin-input">
+                            <option value="جامعة">جامعة</option>
+                            <option value="مدرسة">مدرسة</option>
+                            <option value="خط خاص">خط خاص</option>
+                        </select>
+                        <input id="mOrgName" type="text" class="admin-input" placeholder="الاسم (مثال: جامعة بيرزيت)">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="mLineId" type="text" class="admin-input" placeholder="معرف النسخة بالإنجليزي (مثال: bzu-betin)">
+                        <input id="mSupName" type="text" class="admin-input" placeholder="اسم المشرف">
+                    </div>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="mSupCode" type="text" class="admin-input" placeholder="كود المشرف الخاص (يُولَّد تلقائياً إذا تُرك فارغاً)">
+                        <input id="mSupPass" type="text" class="admin-input" placeholder="كلمة مرور المشرف (افتراضي 1234)">
+                    </div>
+                    <button class="btn-sm btn-green" style="width:100%; margin-bottom:8px;" onclick="createLineForSupervisor()">+ توليد النسخة (رابط واحد + كود مشرف)</button>
+                    <div id="masterLinksBox" class="hidden" style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+                        <div>
+                            <div style="color:#86efac;">رابط النسخة الموحد (للطلاب والمشرف):</div>
+                            <div class="inline-flex">
+                                <input id="mStudentLink" type="text" class="admin-input" style="flex:1;" readonly>
+                                <button class="btn-sm btn-slate" onclick="copyInputValue('mStudentLink')">نسخ الرابط</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="color:#fde68a;">كود دخول المشرف الخاص بهذه النسخة:</div>
+                            <div class="inline-flex">
+                                <input id="mGeneratedCode" type="text" class="admin-input" style="flex:1;" readonly>
+                                <button class="btn-sm btn-amber" onclick="copyInputValue('mGeneratedCode')">نسخ الكود</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="master-box">
+                    <h3>🗂️ النسخ والحسابات المُولّدة (يمكنك حذف أي نسخة)</h3>
+                    <div id="masterLinesList">لم يتم توليد نسخ إضافية بعد.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="schedule-banner" id="scheduleBanner">
+            <span id="cycleLabel">الدورة: اليوم</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span id="goStatusPill" class="pill open">الذهاب: مفتوح</span>
+                <span id="backStatusPill" class="pill open">الإياب: مفتوح</span>
+            </div>
+        </section>
+
+        <!-- الإعلانات المحمولة (صور وفيديو) -->
+        <section id="globalAdsFeed" class="ads-feed no-print"></section>
+
+        
+                <!-- إعلان المشرف -->
+        <section id="annBanner" class="announcement hidden">
+            <div class="ann-icon">📢</div>
+            <div class="ann-body">
+                <div class="ann-head">
+                    <span class="ann-title">إعلان المشرف للجميع</span>
+                    <span id="annTimer" class="ann-timer">مثبت</span>
+                </div>
+                <p id="annText" class="ann-text"></p>
+            </div>
+        </section>
+
+        <!-- منشورات وتعليقات الطلاب بدون إظهار الاسم -->
+        <section id="anonBoardSection" class="anon-board hidden no-print">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:13px; font-weight:800; color:#166534;">💬 تعليقات ومنشورات الطلاب (مجهولة الهوية)</span>
+                <button class="btn-sm btn-green" style="padding:5px 10px; font-size:11px;" onclick="openAnonPostModal()">+ أضف تعليقاً</button>
+            </div>
+            <div id="anonPostsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </section>
+
+        <!-- لوحة مشرف الخط (بدون توليد نسخ — صلاحياته: المواعيد، الموافقة على الحسابات، سجل المنتسبين، الحذف، الإعلانات) -->
+        <section id="adminPanel" class="admin-panel hidden">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>🛠️ لوحة تحكم المشرف</h2>
+                    <p id="lineBadgeText">النسخة: --</p>
+                </div>
+                <div class="inline-flex"><button class="btn-sm btn-amber" onclick="openSupervisorSetupModal()">تغيير الاسم/الرمز</button><button class="btn-sm btn-red" onclick="logoutAdmin()">خروج</button></div>
+            </div>
+            <div class="admin-body">
+                <div class="btn-row">
+                    <button class="btn-sm btn-blue" onclick="window.print()">🖨️ طباعة الجدولين</button>
+                    <button class="btn-sm btn-green" onclick="copyTables()">📋 نسخ الجدولين</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-sm btn-amber" onclick="manualCycleReset()">🔄 تصفير الدورة الآن</button>
+                    <button class="btn-sm btn-red" onclick="openClearAllModal()">🗑️ مسح الحجوزات</button>
+                </div>
+
+                <!-- طلبات تسجيل حسابات الطلاب بانتظار موافقة المشرف -->
+                <div class="admin-box">
+                    <h3>🆕 طلبات انتساب الطلاب (بانتظار موافقتك)</h3>
+                    <div id="adminPendingAccounts">لا توجد طلبات انتساب جديدة.</div>
+                </div>
+
+                <!-- سجل المنتسبين المعتمدين مع إمكانية حذف أي حساب -->
+                <div class="admin-box green-title">
+                    <h3>📒 سجل الطلاب المنتسبين (المعتمدين)</h3>
+                    <div id="adminMembersDirectory">لا يوجد طلاب منتسبون معتمدون بعد.</div>
+                </div>
+
+                <!-- المواعيد -->
+                <div class="admin-box blue-title">
+                    <h3>⏰ إضافة وحذف مواعيد الذهاب والإياب</h3>
+                    <div style="margin-bottom:10px;">
+                        <label style="color:#86efac;">مواعيد الذهاب:</label>
+                        <div id="adminGoTags" class="tags-wrap"></div>
+                        <div class="inline-flex">
+                            <input id="newGoInput" type="text" class="admin-input" style="flex:1;" placeholder="مثال: 11:00">
+                            <button class="btn-sm btn-green" onclick="addTime('go')">+ إضافة</button>
+                        </div>
+                    </div>
+                    <div style="border-top:1px solid #334155; padding-top:10px;">
+                        <label style="color:#93c5fd;">مواعيد الإياب:</label>
+                        <div id="adminBackTags" class="tags-wrap"></div>
+                        <div class="inline-flex">
+                            <input id="newBackInput" type="text" class="admin-input" style="flex:1;" placeholder="مثال: 6:00">
+                            <button class="btn-sm btn-blue" onclick="addTime('back')">+ إضافة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فترة الحجز والقفل -->
+                <div class="admin-box">
+                    <h3>🔐 قفل / فتح الحجز وتجاوز الوقت</h3>
+                    <div class="btn-row" style="margin-bottom:8px;">
+                        <button id="toggleGoLockBtn" class="btn-sm btn-red" onclick="toggleManualLock('goLocked')">قفل الذهاب</button>
+                        <button id="toggleBackLockBtn" class="btn-sm btn-red" onclick="toggleManualLock('returnLocked')">قفل الإياب</button>
+                    </div>
+                    <button id="toggleOverrideBtn" class="btn-sm btn-slate" style="width:100%;" onclick="toggleManualLock('overrideTime')">تجاوز الوقت (فتح استثنائي): متوقف</button>
+                </div>
+
+                <!-- إدارة الباقات (إضافة / تعديل / حذف) -->
+                <div class="admin-box green-title">
+                    <h3>🎟️ إدارة الباقات (إضافة وتعديل)</h3>
+                    <div class="form-row" style="margin-bottom:8px;">
+                        <input id="pkgTitleInput" type="text" class="admin-input" placeholder="اسم الباقة (مثال: اشتراك شهري)">
+                        <input id="pkgPriceInput" type="text" class="admin-input" placeholder="السعر (مثال: 120 شيكل)">
+                    </div>
+                    <div class="inline-flex" style="margin-bottom:8px;">
+                        <input id="pkgDescInput" type="text" class="admin-input" style="flex:1;" placeholder="تفاصيل الباقة (مثال: ذهاب وإياب يومي)">
+                        <input id="pkgEditIdInput" type="hidden">
+                        <button class="btn-sm btn-green" onclick="savePackageItem()">حفظ الباقة</button>
+                    </div>
+                    <div id="adminPackagesList">لا توجد باقات حالياً.</div>
+                </div>
+
+                <!-- مواقع الطلاب المرسلة للمشرف -->
+                <div class="admin-box blue-title">
+                    <h3>📍 مواقع الطلاب المرسلة إليك (مؤقتة)</h3>
+                    <div id="adminStudentLocations">لا توجد مواقع نشطة من الطلاب حالياً.</div>
+                </div>
+
+                <!-- تأكيد أوقات التصفير التلقائي -->
+                <div class="admin-box gray-title">
+                    <h3>⏱️ تأكيد أوقات التصفير التلقائي للحجز</h3>
+                    <div id="resetScheduleSummary" style="font-size:12px; color:#e2e8f0;">وقت التصفير اليومي: 17:30 | نافذة الحجز: 18:00 - 17:29</div>
+                </div>
+
+                <!-- إعلان المشرف -->
+                <div class="admin-box">
+                    <h3>📢 إرسال وتثبيت إعلان للمنتسبين</h3>
+                    <textarea id="adminAnnInput" class="admin-input" rows="2" placeholder="اكتب الإعلان أو المعلومة..."></textarea>
+                    <div class="inline-flex" style="margin-top:8px;">
+                        <select id="adminAnnDuration" class="admin-input" style="flex:1; min-width:130px;">
+                            <option value="0">مثبت دائماً</option>
+                            <option value="0.25">15 دقيقة</option>
+                            <option value="1">ساعة واحدة</option>
+                            <option value="3">3 ساعات</option>
+                            <option value="6">6 ساعات</option>
+                            <option value="24">24 ساعة</option>
+                        </select>
+                        <button class="btn-sm btn-amber" onclick="publishAnnouncement()">تثبيت</button>
+                        <button class="btn-sm btn-slate" onclick="clearAnnouncement()">إزالة</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقة تسجيل الحساب / حجز المقعد -->
+        
+        <!-- تتبع الحافلة عبر GPS -->
+        <section class="card gps-card no-print" id="busGpsCard">
+            <div class="gps-head">
+                <span class="card-title-left" style="font-size:15px; font-weight:800; color:var(--ink);">🛰️ تتبع الحافلة المباشر (GPS)</span>
+                <div class="inline-flex">
+                    <button id="busGpsToggleBtn" class="btn-sm btn-green hidden" onclick="toggleBusGpsBroadcast()">📡 بث موقع الحافلة</button>
+                    <a id="busMapsLink" class="btn-sm btn-blue hidden" style="text-decoration:none;" target="_blank" rel="noopener">فتح في الخرائط</a>
+                </div>
+            </div>
+            <div id="busGpsStatus" style="font-size:12px; color:var(--muted); font-weight:700;">في انتظار تحديث موقع الحافلة من المشرف...</div>
+            <div id="busGpsCoords" class="gps-coords hidden">LAT: -- , LNG: --</div>
+        </section>
+
+        <!-- الباقات التي يضيفها أو يعدلها المشرف -->
+        <section class="card card-pad no-print" id="packagesCard">
+            <div class="card-title">
+                <span class="card-title-left">🎟️ الباقات المتاحة</span>
+                <span id="selectedPkgLabel" style="font-size:12px; color:var(--brand); font-weight:800;"></span>
+            </div>
+            <div id="packagesGrid" class="pkg-grid">لا توجد باقات مضافة بعد.</div>
+        </section>
+
+        <section class="card card-pad booking-card">
+            <div class="card-title">
+                <span class="card-title-left">حجز مقعد جديد</span>
+                <button type="button" class="btn-sm btn-slate" style="padding:5px 10px; font-size:11px;" onclick="openAnonPostModal()">💬 تعليق بدون اسم</button>
+            </div>
+            <div id="accountStatusBanner" class="account-banner hidden"></div>
+            <form onsubmit="addBooking(event)">
+                <div class="form-group">
+                    <label for="nameInput">الاسم الثلاثي (تسجيل حساب — يُفعّل الحجز بعد موافقة المشرف)</label>
+                    <input id="nameInput" type="text" placeholder="أدخل الاسم الثلاثي أو رمز الدخول" autocomplete="off">
+                </div>
+                <div class="form-group form-row">
+                    <div>
+                        <label for="goSelect" class="go-lbl">➡️ موعد الذهاب</label>
+                        <select id="goSelect" class="go-select">
+                            <option value="7:00">7:00</option>
+                            <option value="8:00">8:00</option>
+                            <option value="9:00">9:00</option>
+                            <option value="10:00">10:00</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="backSelect" class="back-lbl">⬅️ موعد الإياب</label>
+                        <select id="backSelect" class="back-select">
+                            <option value="1:00">1:00</option>
+                            <option value="2:00">2:00</option>
+                            <option value="3:30">3:30</option>
+                            <option value="5:00">5:00</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="student-gps-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:12px; font-weight:800; color:#1e3a8a;">📍 إرسال موقعي للمشرف (مع توقيت)</span>
+                        <div class="inline-flex">
+                            <select id="studentGpsDuration" style="padding:5px 8px; font-size:12px; width:auto;">
+                                <option value="15">15 دقيقة</option>
+                                <option value="30">30 دقيقة</option>
+                                <option value="60">ساعة واحدة</option>
+                            </select>
+                            <button type="button" id="studentGpsBtn" class="btn-sm btn-blue" style="padding:6px 10px; font-size:12px;" onclick="toggleStudentGpsShare()">إرسال موقعي</button>
+                        </div>
+                    </div>
+                    <div id="studentGpsStatus" style="font-size:11px; color:#334155;">غير مرسل حالياً.</div>
+                </div>
+
+                <button id="bookBtn" type="submit" class="btn-primary">تأكيد الحجز / تسجيل الحساب ✅</button>
+            </form>
+        </section>
+
+        <div class="tables-grid">
+            <section class="card">
+                <div class="table-header go">
+                    <h3>➡️ جدول الذهاب</h3>
+                    <span id="goAdminHint" class="admin-hint hidden">اضغط على الاسم للحذف</span>
+                </div>
+                <div class="scroll-x">
+                    <table class="go-table">
+                        <thead id="goHead">
+                            <tr><th class="num-col">#</th><th>7:00<br><span class="slot-count">0</span></th><th>8:00<br><span class="slot-count">0</span></th><th>9:00<br><span class="slot-count">0</span></th><th>10:00<br><span class="slot-count">0</span></th></tr>
+                        </thead>
+                        <tbody id="goBody">
+                            <tr><td class="num-col">1</td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="table-header back">
+                    <h3>⬅️ جدول الإياب</h3>
+                    <span id="backAdminHint" class="admin-hint hidden">اضغط على الاسم للحذف</span>
+                </div>
+                <div class="scroll-x">
+                    <table class="back-table">
+                        <thead id="backHead">
+                            <tr><th class="num-col">#</th><th>1:00<br><span class="slot-count">0</span></th><th>2:00<br><span class="slot-count">0</span></th><th>3:30<br><span class="slot-count">0</span></th><th>5:00<br><span class="slot-count">0</span></th></tr>
+                        </thead>
+                        <tbody id="backBody">
+                            <tr><td class="num-col">1</td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <p class="footer-note">تطبيق طريقك — التحديث تلقائي ولحظي بين جميع الأجهزة</p>
+    </main>
+
+    <div id="toastBox"></div>
+
+    <!-- نافذة إضافة تعليق أو منشور بدون إظهار الاسم -->
+    <div id="anonModal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-icon">💬</div>
+            <h4>إضافة تعليق أو منشور (بدون اسم)</h4>
+            <p>سيظهر تعليقك على الصفحة الرئيسية للجميع بدون إظهار اسمك أو هويتك</p>
+            <form onsubmit="submitAnonPost(event)">
+                <textarea id="anonTextInput" rows="3" placeholder="اكتب تعليقك أو منشورك هنا..." style="margin-bottom:12px;"></textarea>
+                <div class="btn-row">
+                    <button type="submit" class="btn-sm btn-green">نشر للجميع</button>
+                    <button type="button" class="btn-sm btn-slate" onclick="closeAnonPostModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="adLightbox" class="lightbox-overlay hidden" onclick="if(event.target===this)closeAdLightbox()">
+        <div class="lightbox-toolbar">
+            <button class="btn-sm btn-slate" onclick="setLightboxLayout('normal')">عرض كامل</button>
+            <button class="btn-sm btn-purple" onclick="setLightboxLayout('layers-horizontal')">طبقات أفقية</button>
+            <button class="btn-sm btn-blue" onclick="setLightboxLayout('layers-vertical')">طبقات عمودية</button>
+            <button class="btn-sm btn-red" onclick="closeAdLightbox()">إغلاق ✕</button>
+        </div>
+        <div id="adLightboxStage" class="lightbox-stage"></div>
+    </div>
+
+    <div id="loginModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-icon">🔒</div>
+            <h4 id="loginModalTitle">دخول المشرف</h4>
+            <p id="loginModalDesc">أدخل كلمة المرور للوصول إلى لوحة المشرف</p>
+            <form onsubmit="submitLogin(event)">
+                <input id="loginPassInput" type="password" placeholder="كلمة المرور" style="margin-bottom:12px; text-align:center;">
+                <div class="btn-row">
+                    <button type="submit" class="btn-sm btn-green">دخول</button>
+                    <button type="button" class="btn-sm btn-slate" onclick="closeLoginModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="supervisorSetupModal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-icon">🛡️</div>
+            <h4>تحديث بيانات المشرف وخصوصيته</h4>
+            <p>يمكنك تغيير اسمك وكلمة المرور مع تأكيدها لحماية حسابك</p>
+            <form onsubmit="saveSupervisorCredentials(event)">
+                <input id="supSetupName" type="text" placeholder="اسم المشرف" style="margin-bottom:8px;">
+                <input id="supSetupPass" type="password" placeholder="كلمة المرور الجديدة" style="margin-bottom:8px;">
+                <input id="supSetupPassConfirm" type="password" placeholder="تأكيد كلمة المرور" style="margin-bottom:12px;">
+                <div class="btn-row">
+                    <button type="submit" class="btn-sm btn-green">حفظ وتثبيت</button>
+                    <button type="button" class="btn-sm btn-slate" onclick="closeSupervisorSetupModal()">لاحقاً</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-icon">⚠️</div>
+            <h4 id="confirmTitle">تأكيد</h4>
+            <p id="confirmMsg">هل أنت متأكد؟</p>
+            <div class="btn-row">
+                <button id="confirmOkBtn" class="btn-sm btn-red">نعم، احذف</button>
+                <button class="btn-sm btn-slate" onclick="closeConfirmModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function safeGetParam(name) {
+            try { return new URLSearchParams(window.location.search || '').get(name) || ''; }
+            catch (e) { return ''; }
+        }
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+        function scrollToId(id) {
+            var el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ====== إعدادات المدير العام لتطبيق طريقك ======
+        var masterConfig = {
+            name: 'المدير العام',
+            quickCode: 'MASTER-2026-TARIQAK',
+            password: 'admin2026'
+        };
+        try {
+            var savedMaster = JSON.parse(safeStorageGet('tariqak_master_config') || 'null');
+            if (savedMaster && savedMaster.quickCode) masterConfig = Object.assign(masterConfig, savedMaster);
+        } catch (e) {}
+        var isMaster = (safeStorageGet('tariqak_master_auth') === '1');
+        var loginMode = 'admin';
+
+        var LINE_ID = (safeGetParam('line') || 'tariqak-main').replace(/[^a-zA-Z0-9_-]/g, '') || 'tariqak-main';
+        var DEVICE_KEY = 'tariqak_student_id_' + LINE_ID;
+        var ADMIN_SESSION_KEY = 'tariqak_supervisor_auth_' + LINE_ID;
+
+        var studentId = safeStorageGet(DEVICE_KEY);
+        if (!studentId) {
+            studentId = 'STU-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            safeStorageSet(DEVICE_KEY, studentId);
+        }
+
+        var bookings = [];
+        var studentsMap = {}; // { studentId: { studentId, lockedName, status: 'pending'|'approved'|'rejected', createdAt } }
+        var anonPosts = [];
+        var globalAds = [];
+        var managedLines = [];
+        try {
+            anonPosts = JSON.parse(safeStorageGet('tariqak_anon_posts_' + LINE_ID) || '[]');
+            globalAds = JSON.parse(safeStorageGet('tariqak_global_ads') || '[]');
+            managedLines = JSON.parse(safeStorageGet('tariqak_managed_lines') || '[]');
+        } catch (e) {}
+
+        var goTimes = ['7:00', '8:00', '9:00', '10:00'];
+        var backTimes = ['1:00', '2:00', '3:30', '5:00'];
+        var announcement = { text: '', expiresAt: null, active: false };
+        var supervisorProfile = { name: '', route: safeGetParam('title') || '' };
+        var controls = {
+            goLocked: false, returnLocked: false, overrideTime: false,
+            activeCycleKey: '', lastAutoResetKey: '',
+            windowStart: '18:00', windowEnd: '17:29', resetTime: '17:30'
+        };
+        var lineSupervisorAuth = { code: 'BZ-8492-X7K9', password: '1234', supervisorName: '' };
+        try {
+            var savedLineAuth = JSON.parse(safeStorageGet('tariqak_line_auth_' + LINE_ID) || 'null');
+            if (savedLineAuth && savedLineAuth.code) lineSupervisorAuth = Object.assign(lineSupervisorAuth, savedLineAuth);
+        } catch (e) {}
+        var adminPassword = lineSupervisorAuth.password || '1234';
+        var adminQuickCode = lineSupervisorAuth.code || 'BZ-8492-X7K9';
+        var isAdmin = (safeStorageGet(ADMIN_SESSION_KEY) === '1');
+
+        var annTimerHandle = null;
+        var fbReady = false;
+        var fbOps = null;
+
+        function esc(str) {
+            var d = document.createElement('div');
+            d.textContent = String(str == null ? '' : str);
+            return d.innerHTML;
+        }
+        function showToast(msg, type) {
+            var box = document.getElementById('toastBox');
+            if (!box) return;
+            var el = document.createElement('div');
+            el.className = 'toast ' + (type || 'success');
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
+        }
+        function setStatus(state, text) {
+            var dot = document.getElementById('liveDot');
+            var txt = document.getElementById('liveText');
+            if (dot) dot.className = 'dot ' + (state === 'live' ? 'live' : state === 'offline' ? 'offline' : '');
+            if (txt) txt.textContent = text;
+        }
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+        function formatLocalDateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+        function parseHHMM(val, fallback) {
+            var parts = String(val || '').split(':');
+            var h = Number(parts[0]), m = Number(parts[1]);
+            if (parts.length < 2 || isNaN(h) || isNaN(m)) return fallback;
+            return h * 60 + m;
+        }
+        function isMinutesInWindow(nowMin, startMin, endMin) {
+            if (startMin === endMin) return true;
+            if (startMin < endMin) return nowMin >= startMin && nowMin <= endMin;
+            return nowMin >= startMin || nowMin <= endMin;
+        }
+        function isValidTripleName(raw) {
+            var cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
+            var words = cleaned.split(' ').filter(function(w) { return w.length >= 2; });
+            return words.length >= 3;
+        }
+
+        /* ====== إعدادات المدير العام ====== */
+        function saveMasterCredentials() {
+            if (!isMaster) return;
+            var name = document.getElementById('masterNameInput').value.trim();
+            var code = document.getElementById('masterQuickCodeInput').value.trim();
+            var pass = document.getElementById('masterPassInput').value.trim();
+            if (!name || code.length < 4) {
+                showToast('أدخل اسم المدير ورمز دخول لا يقل عن 4 خانات', 'error');
+                return;
+            }
+            masterConfig.name = name;
+            masterConfig.quickCode = code;
+            if (pass) {
+                if (pass.length < 4) { showToast('كلمة المرور 4 خانات على الأقل', 'error'); return; }
+                masterConfig.password = pass;
+            }
+            safeStorageSet('tariqak_master_config', JSON.stringify(masterConfig));
+            document.getElementById('masterPassInput').value = '';
+            document.getElementById('masterPanelHeading').textContent = '👑 لوحة ' + masterConfig.name + ' — طريقك';
+            if (fbReady && fbOps && fbOps.saveMasterConfig) fbOps.saveMasterConfig(masterConfig).catch(function() {});
+            showToast('تم حفظ اسم المدير ورمز الدخول بنجاح', 'success');
+        }
+
+        /* ====== التعليقات والمنشورات المجهولة ====== */
+        function openAnonPostModal() {
+            document.getElementById('anonTextInput').value = '';
+            document.getElementById('anonModal').classList.remove('hidden');
+        }
+        function closeAnonPostModal() {
+            document.getElementById('anonModal').classList.add('hidden');
+        }
+        function submitAnonPost(e) {
+            e.preventDefault();
+            var txt = document.getElementById('anonTextInput').value.trim();
+            if (!txt) { showToast('اكتب التعليق أو المنشور أولاً', 'error'); return; }
+            var post = { id: 'POST-' + Date.now(), text: txt, createdAt: Date.now() };
+            anonPosts.unshift(post);
+            safeStorageSet('tariqak_anon_posts_' + LINE_ID, JSON.stringify(anonPosts));
+            if (fbReady && fbOps && fbOps.addAnonPost) fbOps.addAnonPost(post).catch(function() {});
+            closeAnonPostModal();
+            renderAnonPosts();
+            showToast('تم نشر تعليقك بدون إظهار اسمك ✅', 'success');
+        }
+        function deleteAnonPost(id) {
+            if (!isAdmin && !isMaster) return;
+            anonPosts = anonPosts.filter(function(p) { return p.id !== id; });
+            safeStorageSet('tariqak_anon_posts_' + LINE_ID, JSON.stringify(anonPosts));
+            if (fbReady && fbOps && fbOps.deleteAnonPost) fbOps.deleteAnonPost(id).catch(function() {});
+            renderAnonPosts();
+            showToast('تم حذف التعليق', 'info');
+        }
+        function renderAnonPosts() {
+            var sec = document.getElementById('anonBoardSection');
+            var list = document.getElementById('anonPostsList');
+            if (!sec || !list) return;
+            if (!anonPosts.length) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+            list.innerHTML = anonPosts.map(function(p) {
+                var delBtn = (isAdmin || isMaster) ? '<button class="btn-sm btn-red" style="padding:3px 8px; font-size:10px;" onclick="deleteAnonPost(&#39;' + esc(p.id) + '&#39;)">حذف</button>' : '';
+                var d = new Date(p.createdAt || Date.now());
+                var timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+                return '<div class="anon-item"><div><p>' + esc(p.text) + '</p><div class="anon-meta">مشارك مجهول • ' + timeStr + '</div></div>' + delBtn + '</div>';
+            }).join('');
+        }
+
+        /* ====== الإعلانات المحمولة (صور وفيديو) ====== */
+        function toggleAdInputs() {
+            var t = document.getElementById('adTypeSelect').value;
+            var f = document.getElementById('adFileInput');
+            if (f) f.accept = (t === 'video') ? 'video/*' : 'image/*';
+        }
+        function renderGlobalAds() {
+            var feed = document.getElementById('globalAdsFeed');
+            if (feed) {
+                var activeAds = globalAds.filter(function(a) { return a.active !== false; });
+                if (!activeAds.length) feed.innerHTML = '';
+                else {
+                    feed.innerHTML = activeAds.map(function(a) {
+                        var mediaHtml = '';
+                        if (a.type === 'video' && a.mediaUrl) {
+                            mediaHtml = '<video src="' + esc(a.mediaUrl) + '" controls playsinline muted loop></video>';
+                        } else if (a.mediaUrl) {
+                            mediaHtml = '<img src="' + esc(a.mediaUrl) + '" alt="' + esc(a.title || 'إعلان') + '">';
+                        }
+                        var cta = a.linkUrl ? '<a class="ad-cta" href="' + esc(a.linkUrl) + '" target="_blank" rel="noopener">عرض التفاصيل</a>' : '';
+                        return '<article class="ad-card">' +
+                            (mediaHtml ? '<div class="ad-media-wrap">' + mediaHtml + '<span class="ad-label-top">إعلان • طريقك</span></div>' : '') +
+                            '<div class="ad-content"><div><h4>' + esc(a.title || 'إعلان') + '</h4>' +
+                            (a.desc ? '<p>' + esc(a.desc) + '</p>' : '') + '</div>' + cta + '</div></article>';
+                    }).join('');
+                }
+            }
+            var mList = document.getElementById('masterAdsList');
+            if (mList) {
+                if (!globalAds.length) { mList.innerHTML = 'لا توجد إعلانات محمولة حالياً.'; return; }
+                mList.innerHTML = globalAds.map(function(a) {
+                    return '<div class="req-row">' +
+                        '<div><strong>' + esc(a.title || 'إعلان') + '</strong> (' + (a.type === 'video' ? 'فيديو' : 'صورة') + ')</div>' +
+                        '<div class="inline-flex">' +
+                        '<button class="btn-sm btn-amber" onclick="toggleGlobalAd(&#39;' + esc(a.id) + '&#39;)">' + (a.active !== false ? 'إيقاف' : 'تفعيل') + '</button>' +
+                        '<button class="btn-sm btn-red" onclick="deleteGlobalAd(&#39;' + esc(a.id) + '&#39;)">حذف</button>' +
+                        '</div></div>';
+                }).join('');
+            }
+        }
+        function saveAndSyncGlobalAds() {
+            safeStorageSet('tariqak_global_ads', JSON.stringify(globalAds));
+            renderGlobalAds();
+            if (fbReady && fbOps && fbOps.saveGlobalAds) fbOps.saveGlobalAds(globalAds).catch(function() {});
+        }
+        function publishGlobalAd() {
+            if (!isMaster) return;
+            var title = document.getElementById('adTitleInput').value.trim();
+            var desc = document.getElementById('adDescInput').value.trim();
+            var type = document.getElementById('adTypeSelect').value;
+            var urlInput = document.getElementById('adUrlInput').value.trim();
+            var linkUrl = document.getElementById('adLinkInput').value.trim();
+            var fileInp = document.getElementById('adFileInput');
+            var file = fileInp && fileInp.files && fileInp.files[0];
+            if (!title) { showToast('أدخل عنوان الإعلان أولاً', 'error'); return; }
+            function finishAdd(mediaUrl) {
+                globalAds.unshift({ id: 'AD-' + Date.now(), title: title, desc: desc, type: type, mediaUrl: mediaUrl, linkUrl: linkUrl, active: true, createdAt: Date.now() });
+                document.getElementById('adTitleInput').value = '';
+                document.getElementById('adDescInput').value = '';
+                document.getElementById('adUrlInput').value = '';
+                document.getElementById('adLinkInput').value = '';
+                if (fileInp) fileInp.value = '';
+                saveAndSyncGlobalAds();
+                showToast('تم نشر الإعلان المحمول بنجاح', 'success');
+            }
+            if (file) {
+                if (type === 'video' && file.size > 4 * 1024 * 1024) { showToast('الفيديو كبير جداً، استخدم رابط URL مباشر', 'error'); return; }
+                var reader = new FileReader();
+                reader.onload = function(ev) { finishAdd(ev.target.result); };
+                reader.readAsDataURL(file);
+            } else if (urlInput) { finishAdd(urlInput); }
+            else { showToast('ارفع ملف صورة/فيديو أو أدخل رابطاً مباشراً', 'error'); }
+        }
+        function toggleGlobalAd(id) {
+            if (!isMaster) return;
+            globalAds = globalAds.map(function(a) { return a.id === id ? Object.assign({}, a, { active: a.active === false }) : a; });
+            saveAndSyncGlobalAds();
+        }
+        function deleteGlobalAd(id) {
+            if (!isMaster) return;
+            globalAds = globalAds.filter(function(a) { return a.id !== id; });
+            saveAndSyncGlobalAds();
+        }
+
+        /* ====== توليد وحذف النسخ من المدير فقط ====== */
+        function generateSupervisorCode(lineId) {
+            var prefix = (lineId || 'SUP').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'SUP';
+            var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+            return 'SUP-' + prefix + '-' + rand;
+        }
+        function renderMasterLines() {
+            var box = document.getElementById('masterLinesList');
+            if (!box) return;
+            if (!managedLines.length) { box.innerHTML = 'لم يتم توليد نسخ إضافية بعد.'; return; }
+            box.innerHTML = managedLines.map(function(l) {
+                return '<div class="req-row">' +
+                    '<div><strong>' + esc(l.orgType) + ': ' + esc(l.orgName) + '</strong> (' + esc(l.lineId) + ')' +
+                    (l.supName ? ' — المشرف: ' + esc(l.supName) : '') +
+                    '<div style="color:#fde68a; margin-top:2px;">كود المشرف: <strong>' + esc(l.supCode || '') + '</strong> | كلمة المرور: <strong>' + esc(l.supPass || '1234') + '</strong></div></div>' +
+                    '<div class="inline-flex">' +
+                    '<a class="btn-sm btn-blue" style="text-decoration:none;" href="' + esc(l.lineLink || l.studentLink) + '" target="_blank">فتح الرابط</a>' +
+                    '<button class="btn-sm btn-red" onclick="removeManagedLine(&#39;' + esc(l.lineId) + '&#39;)">حذف النسخة</button>' +
+                    '</div></div>';
+            }).join('');
+        }
+        function createLineForSupervisor() {
+            if (!isMaster) return;
+            var orgType = document.getElementById('mOrgType').value;
+            var orgName = document.getElementById('mOrgName').value.trim();
+            var lineId = document.getElementById('mLineId').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            var supName = document.getElementById('mSupName').value.trim();
+            var supCode = document.getElementById('mSupCode').value.trim().toUpperCase() || generateSupervisorCode(lineId);
+            var supPass = (document.getElementById('mSupPass').value || '').trim() || '1234';
+            if (!orgName || !lineId) { showToast('أدخل اسم الجهة ومعرف النسخة بالإنجليزي', 'error'); return; }
+            var base = window.location.origin + window.location.pathname;
+            var lineLink = base + '?line=' + encodeURIComponent(lineId) + '&title=' + encodeURIComponent(orgName);
+            document.getElementById('mStudentLink').value = lineLink;
+            document.getElementById('mGeneratedCode').value = supCode;
+            document.getElementById('masterLinksBox').classList.remove('hidden');
+
+            var authObj = { code: supCode, password: supPass, supervisorName: supName, orgName: orgName, active: true };
+            managedLines = managedLines.filter(function(x) { return x.lineId !== lineId; });
+            managedLines.unshift({ lineId: lineId, orgType: orgType, orgName: orgName, supName: supName, supCode: supCode, supPass: supPass, lineLink: lineLink, createdAt: Date.now() });
+            safeStorageSet('tariqak_managed_lines', JSON.stringify(managedLines));
+            safeStorageSet('tariqak_line_auth_' + lineId, JSON.stringify(authObj));
+            if (lineId === LINE_ID) {
+                lineSupervisorAuth = authObj;
+                adminQuickCode = supCode;
+                adminPassword = supPass;
+                supervisorProfile.name = supName;
+                
+                renderSupervisorHeader();
+            }
+            renderMasterLines();
+            if (fbReady && fbOps) {
+                if (fbOps.saveManagedLines) fbOps.saveManagedLines(managedLines).catch(function() {});
+                if (fbOps.saveLineAuth) fbOps.saveLineAuth(lineId, authObj).catch(function() {});
+            }
+            showToast('تم توليد نسخة ' + orgName + ' برابط واحد وكود خاص', 'success');
+        }
+        function removeManagedLine(lineId) {
+            if (!isMaster) return;
+            managedLines = managedLines.filter(function(x) { return x.lineId !== lineId; });
+            safeStorageSet('tariqak_managed_lines', JSON.stringify(managedLines));
+            renderMasterLines();
+            if (fbReady && fbOps && fbOps.saveManagedLines) fbOps.saveManagedLines(managedLines).catch(function() {});
+            showToast('تم حذف النسخة من السجل', 'info');
+        }
+        function updateMasterUI() {
+            var panel = document.getElementById('masterPanel');
+            var btn = document.getElementById('masterTopBtn');
+            if (isMaster) {
+                panel.classList.remove('hidden');
+                btn.classList.remove('hidden');
+                document.getElementById('masterPanelHeading').textContent = '👑 لوحة ' + (masterConfig.name || 'المدير العام') + ' — طريقك';
+                document.getElementById('masterNameInput').value = masterConfig.name || '';
+                document.getElementById('masterQuickCodeInput').value = masterConfig.quickCode || '';
+                renderGlobalAds();
+                renderMasterLines();
+            } else {
+                panel.classList.add('hidden');
+                btn.classList.add('hidden');
+            }
+            renderAnonPosts();
+        }
+        function logoutMaster() {
+            isMaster = false;
+            safeStorageRemove('tariqak_master_auth');
+            updateMasterUI();
+            showToast('تم تسجيل خروج المدير', 'info');
+        }
+
+        /* ====== صلاحيات المشرف: الموافقة على المنتسبين، سجلهم، حذف أي حساب ====== */
+        function getCurrentStudent() { return studentsMap[studentId] || null; }
+        function renderAccountStatusBanner() {
+            var b = document.getElementById('accountStatusBanner');
+            var nameInp = document.getElementById('nameInput');
+            var me = getCurrentStudent();
+            if (!b) return;
+            if (!me || !me.lockedName) {
+                b.classList.add('hidden');
+                if (nameInp && !isAdmin && !isMaster) nameInp.readOnly = false;
+                return;
+            }
+            if (me.status === 'approved') {
+                b.className = 'account-banner approved';
+                b.textContent = '✅ حسابك معتمد: ' + me.lockedName + ' — يمكنك الحجز الآن.';
+                if (nameInp && !isAdmin && !isMaster) { nameInp.value = me.lockedName; nameInp.readOnly = true; }
+            } else if (me.status === 'pending') {
+                b.className = 'account-banner pending';
+                b.textContent = '⏳ تم تسجيل حسابك باسم "' + me.lockedName + '" — بانتظار موافقة المشرف لتتمكن من الحجز.';
+                if (nameInp && !isAdmin && !isMaster) { nameInp.value = me.lockedName; nameInp.readOnly = true; }
+            } else if (me.status === 'rejected') {
+                b.className = 'account-banner rejected';
+                b.textContent = '❌ تم رفض أو حذف حسابك من قِبل المشرف. يمكنك التواصل مع المشرف.';
+                if (nameInp && !isAdmin && !isMaster) nameInp.readOnly = false;
+            }
+        }
+        function renderAdminAccounts() {
+            var pendingBox = document.getElementById('adminPendingAccounts');
+            var dirBox = document.getElementById('adminMembersDirectory');
+            var all = Object.keys(studentsMap).map(function(k) { return studentsMap[k]; }).filter(function(s) { return s && s.lockedName; });
+            var pendings = all.filter(function(s) { return s.status === 'pending'; });
+            var approveds = all.filter(function(s) { return s.status === 'approved'; });
+
+            if (pendingBox) {
+                if (!pendings.length) pendingBox.innerHTML = 'لا توجد طلبات انتساب جديدة.';
+                else {
+                    pendingBox.innerHTML = pendings.map(function(s) {
+                        return '<div class="req-row">' +
+                            '<div><strong>' + esc(s.lockedName) + '</strong></div>' +
+                            '<div class="inline-flex">' +
+                            '<button class="btn-sm btn-green" onclick="approveStudentAccount(&#39;' + esc(s.studentId) + '&#39;)">موافقة</button>' +
+                            '<button class="btn-sm btn-red" onclick="deleteStudentAccount(&#39;' + esc(s.studentId) + '&#39;)">رفض/حذف</button>' +
+                            '</div></div>';
+                    }).join('');
+                }
+            }
+            if (dirBox) {
+                if (!approveds.length) dirBox.innerHTML = 'لا يوجد طلاب منتسبون معتمدون بعد.';
+                else {
+                    dirBox.innerHTML = approveds.map(function(s) {
+                        return '<div class="req-row">' +
+                            '<div>✅ <strong>' + esc(s.lockedName) + '</strong></div>' +
+                            '<button class="btn-sm btn-red" onclick="deleteStudentAccount(&#39;' + esc(s.studentId) + '&#39;)">حذف الحساب</button>' +
+                            '</div>';
+                    }).join('');
+                }
+            }
+        }
+        function approveStudentAccount(id) {
+            if (!isAdmin) return;
+            if (!studentsMap[id]) return;
+            studentsMap[id].status = 'approved';
+            if (fbReady && fbOps) fbOps.saveStudent(id, { status: 'approved' }).catch(function() {});
+            renderAdminAccounts();
+            renderAccountStatusBanner();
+            showToast('تمت الموافقة على حساب ' + studentsMap[id].lockedName, 'success');
+        }
+        function deleteStudentAccount(id) {
+            if (!isAdmin) return;
+            var nm = studentsMap[id] ? studentsMap[id].lockedName : '';
+            delete studentsMap[id];
+            bookings = bookings.filter(function(b) { return b.studentId !== id; });
+            if (fbReady && fbOps && fbOps.deleteStudent) fbOps.deleteStudent(id).catch(function() {});
+            renderAdminAccounts();
+            renderAccountStatusBanner();
+            renderTables();
+            showToast('تم حذف حساب ' + nm, 'info');
+        }
+
+        function getScheduleStatus(now, locksInput) {
+            var d = now || new Date();
+            var l = locksInput || controls || {};
+            var minutes = d.getHours() * 60 + d.getMinutes();
+            var resetMin = parseHHMM(l.resetTime, 1050);
+            var startMin = parseHHMM(l.windowStart, 1080);
+            var endMin = parseHHMM(l.windowEnd, 1049);
+            var isResetWindow = Math.abs(minutes - resetMin) <= 2;
+            var cycleDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            if (minutes < resetMin) cycleDate.setDate(cycleDate.getDate() - 1);
+            var cycleDay = cycleDate.getDay();
+            var isWorkingCycle = cycleDay !== 0 && cycleDay !== 5;
+            var cycleKey = formatLocalDateKey(cycleDate);
+            var inWindow = !isResetWindow && isMinutesInWindow(minutes, startMin, endMin);
+            return {
+                goOpen: !l.goLocked && (l.overrideTime || (isWorkingCycle && inWindow)),
+                returnOpen: !l.returnLocked && (l.overrideTime || (isWorkingCycle && inWindow)),
+                isResetWindow: isResetWindow,
+                cycleKey: cycleKey
+            };
+        }
+        function runAutoResetCheck() {
+            var s = getScheduleStatus(new Date(), controls);
+            var todayResetKey = formatLocalDateKey(new Date()) + '@' + (controls.resetTime || '17:30');
+            if (s.isResetWindow && controls.lastAutoResetKey !== todayResetKey) {
+                controls.lastAutoResetKey = todayResetKey;
+                controls.activeCycleKey = s.cycleKey;
+                if (bookings.length) {
+                    bookings = [];
+                    renderTables();
+                    if (fbReady && fbOps) {
+                        fbOps.clearBookings().catch(function() {});
+                        fbOps.saveControls(controls).catch(function() {});
+                    }
+                    showToast('تم بدء دورة جديدة وتصفير الجداول تلقائياً', 'info');
+                }
+            }
+        }
+        function renderSupervisorHeader() {
+            var infoEl = document.getElementById('headerSupervisorInfo');
+            var titleEl = document.getElementById('pageTitle');
+            var routeTitle = supervisorProfile.route ? ('طريقك — ' + supervisorProfile.route) : 'طريقك';
+            if (titleEl) titleEl.textContent = routeTitle;
+            var parts = [];
+            if (supervisorProfile.name) parts.push('المشرف: ' + supervisorProfile.name);
+            if (infoEl) {
+                if (parts.length) { infoEl.textContent = parts.join(' | '); infoEl.classList.remove('hidden'); }
+                else { infoEl.classList.add('hidden'); }
+            }
+        }
+        function copyInputValue(id) {
+            var inp = document.getElementById(id);
+            if (!inp) return;
+            inp.select();
+            try { document.execCommand('copy'); showToast('تم نسخ الرابط', 'success'); } catch (e) {}
+        }
+        function renderScheduleUI() {
+            var s = getScheduleStatus(new Date(), controls);
+            var cycleLabel = document.getElementById('cycleLabel');
+            var goPill = document.getElementById('goStatusPill');
+            var backPill = document.getElementById('backStatusPill');
+            var bookBtn = document.getElementById('bookBtn');
+            if (cycleLabel) cycleLabel.textContent = 'الدورة: ' + s.cycleKey;
+            if (goPill) { goPill.textContent = 'الذهاب: ' + (s.goOpen ? 'مفتوح' : 'مغلق'); goPill.className = 'pill ' + (s.isResetWindow ? 'reset' : (s.goOpen ? 'open' : 'closed')); }
+            if (backPill) { backPill.textContent = 'الإياب: ' + (s.returnOpen ? 'مفتوح' : 'مغلق'); backPill.className = 'pill ' + (s.isResetWindow ? 'reset' : (s.returnOpen ? 'open' : 'closed')); }
+            if (bookBtn) { var anyOpen = s.goOpen || s.returnOpen; bookBtn.disabled = !anyOpen; bookBtn.textContent = anyOpen ? 'تأكيد الحجز / تسجيل الحساب ✅' : 'الحجز مغلق حالياً 🔒'; }
+            var goLockBtn = document.getElementById('toggleGoLockBtn');
+            var backLockBtn = document.getElementById('toggleBackLockBtn');
+            var overrideBtn = document.getElementById('toggleOverrideBtn');
+            if (goLockBtn) { goLockBtn.textContent = controls.goLocked ? 'فتح الذهاب (مقفل)' : 'قفل الذهاب'; goLockBtn.className = 'btn-sm ' + (controls.goLocked ? 'btn-green' : 'btn-red'); }
+            if (backLockBtn) { backLockBtn.textContent = controls.returnLocked ? 'فتح الإياب (مقفل)' : 'قفل الإياب'; backLockBtn.className = 'btn-sm ' + (controls.returnLocked ? 'btn-green' : 'btn-red'); }
+            if (overrideBtn) { overrideBtn.textContent = 'تجاوز الوقت (فتح استثنائي): ' + (controls.overrideTime ? 'مفعّل' : 'متوقف'); overrideBtn.className = 'btn-sm ' + (controls.overrideTime ? 'btn-amber' : 'btn-slate'); }
+        }
+        function renderSelects() {
+            var gs = document.getElementById('goSelect'), bs = document.getElementById('backSelect');
+            if (!gs || !bs) return;
+            var pg = gs.value, pb = bs.value;
+            gs.innerHTML = goTimes.map(function(t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+            bs.innerHTML = backTimes.map(function(t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+            if (goTimes.indexOf(pg) > -1) gs.value = pg;
+            if (backTimes.indexOf(pb) > -1) bs.value = pb;
+        }
+        function renderAdminTags() {
+            var g = document.getElementById('adminGoTags'), b = document.getElementById('adminBackTags');
+            if (g) g.innerHTML = goTimes.map(function(t) { return '<span class="time-tag go">' + esc(t) + ' <button onclick="removeTime(&#39;go&#39;,&#39;' + esc(t) + '&#39;)">×</button></span>'; }).join('');
+            if (b) b.innerHTML = backTimes.map(function(t) { return '<span class="time-tag back">' + esc(t) + ' <button onclick="removeTime(&#39;back&#39;,&#39;' + esc(t) + '&#39;)">×</button></span>'; }).join('');
+        }
+        function renderAnnouncement() {
+            var banner = document.getElementById('annBanner'), textEl = document.getElementById('annText'), timerEl = document.getElementById('annTimer');
+            if (!banner || !textEl || !timerEl) return;
+            if (annTimerHandle) { clearInterval(annTimerHandle); annTimerHandle = null; }
+            if (!announcement || !announcement.active || !announcement.text) { banner.classList.add('hidden'); return; }
+            function tick() {
+                if (announcement.expiresAt) {
+                    var diff = announcement.expiresAt - Date.now();
+                    if (diff <= 0) { banner.classList.add('hidden'); if (annTimerHandle) clearInterval(annTimerHandle); return; }
+                    var totalMin = Math.floor(diff / 60000), hrs = Math.floor(totalMin / 60), mins = totalMin % 60, secs = Math.floor((diff % 60000) / 1000);
+                    timerEl.textContent = hrs > 0 ? ('متبقي ' + hrs + ' س و ' + mins + ' د') : (mins > 0 ? ('متبقي ' + mins + ' د و ' + secs + ' ث') : ('متبقي ' + secs + ' ث'));
+                } else { timerEl.textContent = 'مثبت'; }
+                textEl.textContent = announcement.text;
+                banner.classList.remove('hidden');
+            }
+            tick();
+            if (announcement.expiresAt) annTimerHandle = setInterval(tick, 1000);
+        }
+        function formatCellText(item) {
+            if (isAdmin || isMaster) return esc(item.name);
+            if (item.studentId && item.studentId === studentId) return '<span class="my-booking">حجزي</span>';
+            return '<span class="reserved-booking">محجوز</span>';
+        }
+        function renderTables() {
+            var totalEl = document.getElementById('totalCount');
+            if (totalEl) totalEl.textContent = bookings.length;
+            var sorted = bookings.slice().sort(function(a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+            var goCols = {}, backCols = {};
+            goTimes.forEach(function(t) { goCols[t] = []; });
+            backTimes.forEach(function(t) { backCols[t] = []; });
+            sorted.forEach(function(b) { if (goCols[b.go]) goCols[b.go].push(b); if (backCols[b.back]) backCols[b.back].push(b); });
+
+            document.getElementById('goHead').innerHTML = '<tr><th class="num-col">#</th>' + goTimes.map(function(t) { return '<th>' + esc(t) + '<br><span class="slot-count">' + goCols[t].length + '</span></th>'; }).join('') + '</tr>';
+            var maxGo = Math.max.apply(null, [1].concat(goTimes.map(function(t) { return goCols[t].length; })));
+            var goHtml = '';
+            for (var i = 0; i < maxGo; i++) {
+                goHtml += '<tr><td class="num-col">' + (i + 1) + '</td>';
+                goTimes.forEach(function(t) {
+                    var item = goCols[t][i];
+                    goHtml += (item && isAdmin) ? '<td><button class="del-cell-btn" onclick="askDeleteOne(&#39;' + esc(item.id) + '&#39;,&#39;' + esc(item.name) + '&#39;)">' + esc(item.name) + '<span class="del-badge">× حذف</span></button></td>' : '<td>' + (item ? formatCellText(item) : '') + '</td>';
+                });
+                goHtml += '</tr>';
+            }
+            document.getElementById('goBody').innerHTML = goHtml;
+
+            document.getElementById('backHead').innerHTML = '<tr><th class="num-col">#</th>' + backTimes.map(function(t) { return '<th>' + esc(t) + '<br><span class="slot-count">' + backCols[t].length + '</span></th>'; }).join('') + '</tr>';
+            var maxBack = Math.max.apply(null, [1].concat(backTimes.map(function(t) { return backCols[t].length; })));
+            var backHtml = '';
+            for (var j = 0; j < maxBack; j++) {
+                backHtml += '<tr><td class="num-col">' + (j + 1) + '</td>';
+                backTimes.forEach(function(t) {
+                    var item = backCols[t][j];
+                    backHtml += (item && isAdmin) ? '<td><button class="del-cell-btn" onclick="askDeleteOne(&#39;' + esc(item.id) + '&#39;,&#39;' + esc(item.name) + '&#39;)">' + esc(item.name) + '<span class="del-badge">× حذف</span></button></td>' : '<td>' + (item ? formatCellText(item) : '') + '</td>';
+                });
+                backHtml += '</tr>';
+            }
+            document.getElementById('backBody').innerHTML = backHtml;
+        }
+        function updateAdminUI() {
+            var panel = document.getElementById('adminPanel'), btn = document.getElementById('adminTopBtn');
+            var gh = document.getElementById('goAdminHint'), bh = document.getElementById('backAdminHint');
+            var badge = document.getElementById('lineBadgeText');
+            if (badge) badge.textContent = 'النسخة: ' + LINE_ID + (supervisorProfile.name ? ' | ' + supervisorProfile.name : '');
+            if (isAdmin) {
+                panel.classList.remove('hidden'); gh.classList.remove('hidden'); bh.classList.remove('hidden');
+                btn.classList.remove('hidden');
+                renderSupervisorHeader(); renderAdminTags(); renderAdminAccounts();
+            } else {
+                panel.classList.add('hidden'); gh.classList.add('hidden'); bh.classList.add('hidden');
+                btn.classList.add('hidden');
+            }
+            renderScheduleUI(); renderTables(); renderAnonPosts();
+        }
+        function toggleManualLock(key) {
+            if (!isAdmin) return;
+            controls[key] = !controls[key];
+            if (fbReady && fbOps) fbOps.saveControls(controls).catch(function() {});
+            renderScheduleUI(); showToast('تم تحديث الحالة', 'success');
+        }
+        function manualCycleReset() {
+            if (!isAdmin) return;
+            var s = getScheduleStatus(new Date(), controls);
+            bookings = [];
+            renderTables();
+            if (fbReady && fbOps) {
+                fbOps.clearBookings().catch(function() {});
+                controls.activeCycleKey = s.cycleKey;
+                fbOps.saveControls(controls).catch(function() {});
+            }
+            showToast('تم تصفير الدورة (' + s.cycleKey + ')', 'info');
+        }
+
+        function addBooking(e) {
+            e.preventDefault();
+            var inp = document.getElementById('nameInput');
+            var rawVal = (inp.value || '').trim().replace(/\s+/g, ' ');
+
+            // 1) دخول المدير العام عبر رمز الدخول
+            if (rawVal.toUpperCase() === String(masterConfig.quickCode || '').toUpperCase()) {
+                loginMode = 'master';
+                document.getElementById('loginModalTitle').textContent = '👑 دخول ' + (masterConfig.name || 'المدير العام');
+                document.getElementById('loginModalDesc').textContent = 'أدخل كلمة مرور المدير العام';
+                document.getElementById('loginPassInput').value = '';
+                document.getElementById('loginModal').classList.remove('hidden');
+                return;
+            }
+
+            // 2) دخول المشرف عبر رمز الدخول
+            if (rawVal.toUpperCase() === String(adminQuickCode || '').toUpperCase()) {
+                loginMode = 'admin';
+                document.getElementById('loginModalTitle').textContent = '🔒 دخول المشرف';
+                document.getElementById('loginModalDesc').textContent = 'أدخل كلمة مرور المشرف';
+                document.getElementById('loginPassInput').value = '';
+                document.getElementById('loginModal').classList.remove('hidden');
+                return;
+            }
+
+            var me = getCurrentStudent();
+            // 3) إذا لم يكن مسجلاً بعد → تسجيل الاسم الثلاثي كحساب ينتظر موافقة المشرف
+            if (!me || !me.lockedName || me.status === 'rejected') {
+                if (!isValidTripleName(rawVal)) {
+                    showToast('أدخل الاسم الثلاثي كاملاً (3 مقاطع على الأقل) لتسجيل حسابك', 'error');
+                    inp.focus();
+                    return;
+                }
+                var profile = { studentId: studentId, lockedName: rawVal, status: 'pending', createdAt: Date.now() };
+                studentsMap[studentId] = profile;
+                if (fbReady && fbOps) fbOps.saveStudent(studentId, profile).catch(function() {});
+                renderAccountStatusBanner();
+                renderAdminAccounts();
+                showToast('تم إرسال طلب تسجيل حسابك — بانتظار موافقة المشرف ⏳', 'info');
+                return;
+            }
+
+            // 4) إذا كان الحساب بانتظار الموافقة
+            if (me.status !== 'approved') {
+                showToast('حسابك ما زال بانتظار موافقة المشرف لتتمكن من الحجز', 'error');
+                return;
+            }
+
+            // 5) حساب معتمد → يسمح له بالحجز
+            var s = getScheduleStatus(new Date(), controls);
+            if (!s.goOpen && !s.returnOpen) { showToast('الحجز مغلق حالياً', 'error'); return; }
+            var go = document.getElementById('goSelect').value;
+            var back = document.getElementById('backSelect').value;
+            var prevBookings = bookings.filter(function(b) { return b.studentId === studentId && b.cycleKey === s.cycleKey; });
+            bookings = bookings.filter(function(b) { return !(b.studentId === studentId && b.cycleKey === s.cycleKey); });
+            var newBooking = { id: 'local_' + Date.now(), name: me.lockedName, studentId: studentId, go: go, back: back, cycleKey: s.cycleKey, createdAt: Date.now() };
+            bookings.push(newBooking);
+            renderTables();
+            if (fbReady && fbOps) {
+                prevBookings.forEach(function(pb) { if (pb.id && pb.id.indexOf('local_') !== 0) fbOps.deleteBooking(pb.id).catch(function() {}); });
+                fbOps.addBooking({ name: me.lockedName, studentId: studentId, go: go, back: back, cycleKey: s.cycleKey, createdAt: newBooking.createdAt }).catch(function() {});
+            }
+            showToast(prevBookings.length ? 'تم تحديث حجزك بنجاح ✅' : 'تم تأكيد حجزك بنجاح ✅', 'success');
+        }
+
+        function handleAdminBtn() {
+            if (isAdmin) scrollToId('adminPanel');
+            else {
+                loginMode = 'admin';
+                document.getElementById('loginModalTitle').textContent = '🔒 دخول المشرف';
+                document.getElementById('loginModalDesc').textContent = 'أدخل كلمة المرور للوصول إلى لوحة المشرف';
+                document.getElementById('loginPassInput').value = '';
+                document.getElementById('loginModal').classList.remove('hidden');
+            }
+        }
+        function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+        function submitLogin(e) {
+            e.preventDefault();
+            var pass = document.getElementById('loginPassInput').value.trim();
+            if (loginMode === 'master') {
+                if (pass === masterConfig.password) {
+                    isMaster = true;
+                    safeStorageSet('tariqak_master_auth', '1');
+                    closeLoginModal();
+                    updateMasterUI();
+                    showToast('أهلاً بك يا ' + (masterConfig.name || 'مدير طريقك') + ' 👑', 'success');
+                } else {
+                    showToast('كلمة مرور المدير غير صحيحة', 'error');
+                }
+                return;
+            }
+            if (pass === adminPassword) {
+                isAdmin = true;
+                safeStorageSet(ADMIN_SESSION_KEY, '1');
+                closeLoginModal();
+                updateAdminUI();
+                showToast('أهلاً بك يا مشرف الخط', 'success');
+            } else {
+                showToast('كلمة المرور غير صحيحة', 'error');
+            }
+        }
+        function logoutAdmin() {
+            isAdmin = false; safeStorageRemove(ADMIN_SESSION_KEY); updateAdminUI();
+            showToast('تم تسجيل خروج المشرف', 'info');
+        }
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+        function askDeleteOne(id, name) {
+            if (!isAdmin) return;
+            document.getElementById('confirmTitle').textContent = 'حذف حجز';
+            document.getElementById('confirmMsg').textContent = 'هل تريد حذف حجز "' + name + '"؟';
+            document.getElementById('confirmOkBtn').onclick = function() {
+                bookings = bookings.filter(function(b) { return b.id !== id; });
+                renderTables();
+                if (fbReady && fbOps && id.indexOf('local_') !== 0) fbOps.deleteBooking(id).catch(function() {});
+                closeConfirmModal(); showToast('تم الحذف', 'info');
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        function openClearAllModal() {
+            if (!isAdmin || !bookings.length) return;
+            document.getElementById('confirmTitle').textContent = 'مسح جميع الحجوزات';
+            document.getElementById('confirmMsg').textContent = 'مسح كافة الحجوزات (' + bookings.length + ')؟';
+            document.getElementById('confirmOkBtn').onclick = function() {
+                bookings = []; renderTables();
+                if (fbReady && fbOps) fbOps.clearBookings().catch(function() {});
+                closeConfirmModal(); showToast('تم المسح', 'info');
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        function addTime(type) {
+            if (!isAdmin) return;
+            var inp = document.getElementById(type === 'go' ? 'newGoInput' : 'newBackInput'), val = inp.value.trim();
+            if (!val) return;
+            var arr = type === 'go' ? goTimes : backTimes;
+            if (arr.indexOf(val) > -1) return;
+            if (type === 'go') goTimes = goTimes.concat([val]); else backTimes = backTimes.concat([val]);
+            inp.value = ''; renderSelects(); renderAdminTags(); renderTables();
+            if (fbReady && fbOps) fbOps.saveSchedules({ go: goTimes, back: backTimes }).catch(function() {});
+        }
+        function removeTime(type, val) {
+            if (!isAdmin) return;
+            var arr = type === 'go' ? goTimes : backTimes;
+            if (arr.length <= 1) return;
+            if (type === 'go') goTimes = goTimes.filter(function(t) { return t !== val; }); else backTimes = backTimes.filter(function(t) { return t !== val; });
+            renderSelects(); renderAdminTags(); renderTables();
+            if (fbReady && fbOps) fbOps.saveSchedules({ go: goTimes, back: backTimes }).catch(function() {});
+        }
+        function publishAnnouncement() {
+            if (!isAdmin) return;
+            var text = document.getElementById('adminAnnInput').value.trim(), hrs = Number(document.getElementById('adminAnnDuration').value);
+            if (!text) return;
+            var data = { text: text, expiresAt: hrs > 0 ? Date.now() + hrs * 3600000 : null, active: true };
+            announcement = data; renderAnnouncement(); document.getElementById('adminAnnInput').value = '';
+            if (fbReady && fbOps) fbOps.saveAnnouncement(data).catch(function() {});
+        }
+        function clearAnnouncement() {
+            if (!isAdmin) return;
+            var data = { text: '', expiresAt: null, active: false };
+            announcement = data; renderAnnouncement();
+            if (fbReady && fbOps) fbOps.saveAnnouncement(data).catch(function() {});
+        }
+        function copyTables() {
+            if (!bookings.length) return;
+            var title = supervisorProfile.route ? ('طريقك - ' + supervisorProfile.route) : 'طريقك';
+            var txt = '🚌 *جدول حجوزات ' + title + '*\n📊 الإجمالي: ' + bookings.length + '\n\n➡️ *الذهاب:*\n';
+            goTimes.forEach(function(t) { var list = bookings.filter(function(b) { return b.go === t; }).map(function(b) { return b.name; }); txt += '• ' + t + ' (' + list.length + '): ' + (list.length ? list.join(' ، ') : '—') + '\n'; });
+            txt += '\n⬅️ *الإياب:*\n';
+            backTimes.forEach(function(t) { var list = bookings.filter(function(b) { return b.back === t; }).map(function(b) { return b.name; }); txt += '• ' + t + ' (' + list.length + '): ' + (list.length ? list.join(' ، ') : '—') + '\n'; });
+            var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('تم النسخ', 'success'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+var packages = [];
+        var selectedPackageId = '';
+        var busLocation = null;
+        var busWatchId = null;
+        var studentLocations = {};
+        var studentWatchId = null;
+        var studentGpsTimer = null;
+        var userRegion = (safeStorageGet('tariqak_user_region_' + LINE_ID) || '').trim();
+        var lightboxItems = [];
+
+        try {
+            packages = JSON.parse(safeStorageGet('tariqak_packages_' + LINE_ID) || '[]');
+            busLocation = JSON.parse(safeStorageGet('tariqak_bus_gps_' + LINE_ID) || 'null');
+            studentLocations = JSON.parse(safeStorageGet('tariqak_student_gps_' + LINE_ID) || '{}');
+        } catch (e) {}
+
+        function renderPackages() {
+            var grid = document.getElementById('packagesGrid');
+            var admList = document.getElementById('adminPackagesList');
+            var lbl = document.getElementById('selectedPkgLabel');
+            if (!packages.length) {
+                packages = [
+                    { id: 'pkg-default-1', title: 'اشتراك أسبوعي', price: '35 شيكل', desc: 'ذهاب وإياب طوال الأسبوع' },
+                    { id: 'pkg-default-2', title: 'اشتراك شهري', price: '120 شيكل', desc: 'أفضل توفير للطلاب' }
+                ];
+            }
+            if (grid) {
+                grid.innerHTML = packages.map(function(p) {
+                    var active = (p.id === selectedPackageId) ? ' active' : '';
+                    return '<div class="pkg-tile' + active + '" onclick="selectPackage(&#39;' + esc(p.id) + '&#39;)">' +
+                        '<strong>' + esc(p.title) + '</strong><span>' + esc(p.price) + '</span><small>' + esc(p.desc || '') + '</small></div>';
+                }).join('');
+            }
+            if (lbl) {
+                var sel = packages.find(function(p) { return p.id === selectedPackageId; });
+                lbl.textContent = sel ? ('الباقة المختارة: ' + sel.title) : '';
+            }
+            if (admList) {
+                admList.innerHTML = packages.map(function(p) {
+                    return '<div class="req-row"><div><strong>' + esc(p.title) + '</strong> — ' + esc(p.price) + '</div>' +
+                        '<div class="inline-flex"><button class="btn-sm btn-amber" onclick="editPackageItem(&#39;' + esc(p.id) + '&#39;)">تعديل</button>' +
+                        '<button class="btn-sm btn-red" onclick="deletePackageItem(&#39;' + esc(p.id) + '&#39;)">حذف</button></div></div>';
+                }).join('');
+            }
+        }
+        function selectPackage(id) {
+            selectedPackageId = id;
+            renderPackages();
+            showToast('تم اختيار الباقة', 'success');
+        }
+        function savePackageItem() {
+            if (!isAdmin) return;
+            var title = document.getElementById('pkgTitleInput').value.trim();
+            var price = document.getElementById('pkgPriceInput').value.trim();
+            var desc = document.getElementById('pkgDescInput').value.trim();
+            var editId = document.getElementById('pkgEditIdInput').value.trim();
+            if (!title || !price) { showToast('أدخل اسم الباقة والسعر', 'error'); return; }
+            if (editId) {
+                packages = packages.map(function(p) { return p.id === editId ? { id: editId, title: title, price: price, desc: desc } : p; });
+            } else {
+                packages.push({ id: 'PKG-' + Date.now(), title: title, price: price, desc: desc });
+            }
+            document.getElementById('pkgTitleInput').value = '';
+            document.getElementById('pkgPriceInput').value = '';
+            document.getElementById('pkgDescInput').value = '';
+            document.getElementById('pkgEditIdInput').value = '';
+            safeStorageSet('tariqak_packages_' + LINE_ID, JSON.stringify(packages));
+            if (fbReady && fbOps && fbOps.savePackages) fbOps.savePackages(packages).catch(function() {});
+            renderPackages();
+            showToast('تم حفظ الباقة', 'success');
+        }
+        function editPackageItem(id) {
+            var p = packages.find(function(x) { return x.id === id; });
+            if (!p) return;
+            document.getElementById('pkgTitleInput').value = p.title;
+            document.getElementById('pkgPriceInput').value = p.price;
+            document.getElementById('pkgDescInput').value = p.desc || '';
+            document.getElementById('pkgEditIdInput').value = p.id;
+        }
+        function deletePackageItem(id) {
+            if (!isAdmin) return;
+            packages = packages.filter(function(p) { return p.id !== id; });
+            safeStorageSet('tariqak_packages_' + LINE_ID, JSON.stringify(packages));
+            if (fbReady && fbOps && fbOps.savePackages) fbOps.savePackages(packages).catch(function() {});
+            renderPackages();
+        }
+
+        function renderBusGps() {
+            var btn = document.getElementById('busGpsToggleBtn');
+            var link = document.getElementById('busMapsLink');
+            var st = document.getElementById('busGpsStatus');
+            var coords = document.getElementById('busGpsCoords');
+            if (btn) {
+                if (isAdmin) btn.classList.remove('hidden'); else btn.classList.add('hidden');
+                btn.textContent = busWatchId ? '⏹ إيقاف بث GPS' : '📡 بث موقع الحافلة';
+            }
+            if (busLocation && busLocation.lat && busLocation.lng) {
+                if (st) st.textContent = 'آخر تحديث للحافلة: ' + new Date(busLocation.updatedAt || Date.now()).toLocaleTimeString('ar-EG');
+                if (coords) { coords.textContent = 'LAT: ' + Number(busLocation.lat).toFixed(5) + ' , LNG: ' + Number(busLocation.lng).toFixed(5); coords.classList.remove('hidden'); }
+                if (link) { link.href = 'https://maps.google.com/?q=' + busLocation.lat + ',' + busLocation.lng; link.classList.remove('hidden'); }
+            }
+        }
+        function toggleBusGpsBroadcast() {
+            if (!isAdmin || !navigator.geolocation) return;
+            if (busWatchId !== null) {
+                navigator.geolocation.clearWatch(busWatchId);
+                busWatchId = null;
+                renderBusGps();
+                showToast('تم إيقاف بث موقع الحافلة', 'info');
+                return;
+            }
+            busWatchId = navigator.geolocation.watchPosition(function(pos) {
+                busLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, updatedAt: Date.now() };
+                safeStorageSet('tariqak_bus_gps_' + LINE_ID, JSON.stringify(busLocation));
+                if (fbReady && fbOps && fbOps.saveBusGps) fbOps.saveBusGps(busLocation).catch(function() {});
+                renderBusGps();
+            }, function() { showToast('تعذر الوصول إلى GPS الحافلة', 'error'); }, { enableHighAccuracy: true });
+            renderBusGps();
+        }
+
+        function toggleStudentGpsShare() {
+            var st = document.getElementById('studentGpsStatus');
+            var btn = document.getElementById('studentGpsBtn');
+            if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS', 'error'); return; }
+            if (studentWatchId !== null) {
+                stopStudentGpsShare();
+                return;
+            }
+            var mins = Number(document.getElementById('studentGpsDuration').value || 15);
+            var expiresAt = Date.now() + mins * 60000;
+            var me = getCurrentStudent();
+            var labelName = (me && me.lockedName) ? me.lockedName : ('طالب ' + studentId.slice(-4));
+            studentWatchId = navigator.geolocation.watchPosition(function(pos) {
+                var loc = { studentId: studentId, name: labelName, lat: pos.coords.latitude, lng: pos.coords.longitude, expiresAt: expiresAt, updatedAt: Date.now() };
+                studentLocations[studentId] = loc;
+                safeStorageSet('tariqak_student_gps_' + LINE_ID, JSON.stringify(studentLocations));
+                if (fbReady && fbOps && fbOps.saveStudentGps) fbOps.saveStudentGps(studentId, loc).catch(function() {});
+                if (st) st.textContent = 'يتم إرسال موقعك للمشرف لمدة ' + mins + ' دقيقة.';
+            }, function() { showToast('تعذر تحديد موقعك', 'error'); }, { enableHighAccuracy: true });
+            if (btn) btn.textContent = 'إيقاف الإرسال';
+            if (studentGpsTimer) clearTimeout(studentGpsTimer);
+            studentGpsTimer = setTimeout(stopStudentGpsShare, mins * 60000);
+        }
+        function stopStudentGpsShare() {
+            if (studentWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(studentWatchId); studentWatchId = null; }
+            delete studentLocations[studentId];
+            safeStorageSet('tariqak_student_gps_' + LINE_ID, JSON.stringify(studentLocations));
+            if (fbReady && fbOps && fbOps.deleteStudentGps) fbOps.deleteStudentGps(studentId).catch(function() {});
+            var btn = document.getElementById('studentGpsBtn');
+            var st = document.getElementById('studentGpsStatus');
+            if (btn) btn.textContent = 'إرسال موقعي';
+            if (st) st.textContent = 'تم إيقاف إرسال الموقع.';
+            renderAdminStudentLocations();
+        }
+        function renderAdminStudentLocations() {
+            var box = document.getElementById('adminStudentLocations');
+            if (!box) return;
+            var now = Date.now();
+            var list = Object.keys(studentLocations).map(function(k) { return studentLocations[k]; }).filter(function(x) { return x && (!x.expiresAt || x.expiresAt > now); });
+            if (!list.length) { box.innerHTML = 'لا توجد مواقع نشطة من الطلاب حالياً.'; return; }
+            box.innerHTML = list.map(function(x) {
+                return '<div class="req-row"><div><strong>' + esc(x.name) + '</strong> (' + Number(x.lat).toFixed(4) + ', ' + Number(x.lng).toFixed(4) + ')</div>' +
+                    '<a class="btn-sm btn-blue" style="text-decoration:none;" target="_blank" href="https://maps.google.com/?q=' + x.lat + ',' + x.lng + '">خريطة</a></div>';
+            }).join('');
+        }
+
+        function openSupervisorSetupModal() {
+            document.getElementById('supSetupName').value = supervisorProfile.name || '';
+            document.getElementById('supSetupPass').value = '';
+            document.getElementById('supSetupPassConfirm').value = '';
+            document.getElementById('supervisorSetupModal').classList.remove('hidden');
+        }
+        function closeSupervisorSetupModal() { document.getElementById('supervisorSetupModal').classList.add('hidden'); }
+        function saveSupervisorCredentials(e) {
+            e.preventDefault();
+            var nm = document.getElementById('supSetupName').value.trim();
+            var p1 = document.getElementById('supSetupPass').value;
+            var p2 = document.getElementById('supSetupPassConfirm').value;
+            if (!nm) { showToast('أدخل اسم المشرف', 'error'); return; }
+            if (p1.length < 4) { showToast('كلمة المرور 4 خانات على الأقل', 'error'); return; }
+            if (p1 !== p2) { showToast('تأكيد كلمة المرور غير متطابق', 'error'); return; }
+            supervisorProfile.name = nm;
+            adminPassword = p1;
+            lineSupervisorAuth.supervisorName = nm;
+            lineSupervisorAuth.password = p1;
+            safeStorageSet('tariqak_line_auth_' + LINE_ID, JSON.stringify(lineSupervisorAuth));
+            if (fbReady && fbOps && fbOps.saveLineAuth) fbOps.saveLineAuth(LINE_ID, lineSupervisorAuth).catch(function() {});
+            closeSupervisorSetupModal();
+            renderSupervisorHeader();
+            updateAdminUI();
+            showToast('تم تحديث اسم المشرف وكلمة المرور بنجاح', 'success');
+        }
+
+        function openAdLightbox(adId) {
+            var active = globalAds.filter(function(a) { return a.active !== false; });
+            lightboxItems = active;
+            setLightboxLayout('normal');
+            document.getElementById('adLightbox').classList.remove('hidden');
+            var stage = document.getElementById('adLightboxStage');
+            var target = active.find(function(a) { return a.id === adId; }) || active[0];
+            if (!target) return;
+            if (target.type === 'video' && target.mediaUrl) {
+                stage.innerHTML = '<video src="' + esc(target.mediaUrl) + '" controls autoplay playsinline></video>';
+            } else if (target.mediaUrl) {
+                stage.innerHTML = '<img src="' + esc(target.mediaUrl) + '" alt="' + esc(target.title || '') + '">';
+            }
+        }
+        function setLightboxLayout(mode) {
+            var stage = document.getElementById('adLightboxStage');
+            stage.className = 'lightbox-stage' + (mode === 'normal' ? '' : (' ' + mode));
+            if (mode !== 'normal' && lightboxItems.length) {
+                stage.innerHTML = lightboxItems.map(function(a) {
+                    if (a.type === 'video' && a.mediaUrl) return '<video src="' + esc(a.mediaUrl) + '" controls playsinline muted></video>';
+                    return '<img src="' + esc(a.mediaUrl) + '" alt="' + esc(a.title || '') + '">';
+                }).join('');
+            }
+        }
+        function closeAdLightbox() { document.getElementById('adLightbox').classList.add('hidden'); }
+
+        // Override renderGlobalAds to support region/random/expiry/edit/lightbox
+        renderGlobalAds = function() {
+            var feed = document.getElementById('globalAdsFeed');
+            var now = Date.now();
+            var validAds = globalAds.filter(function(a) {
+                if (a.active === false) return false;
+                if (a.expiresAt && a.expiresAt <= now) return false;
+                if (a.region && userRegion && a.region !== 'الكل' && a.region.indexOf(userRegion) === -1 && userRegion.indexOf(a.region) === -1) return false;
+                return true;
+            });
+            var ordered = validAds.slice();
+            if (ordered.some(function(a) { return a.random !== false; })) {
+                ordered.sort(function() { return Math.random() - 0.5; });
+            }
+            if (feed) {
+                if (!ordered.length) feed.innerHTML = '';
+                else {
+                    feed.innerHTML = ordered.map(function(a) {
+                        var mediaHtml = a.type === 'video' && a.mediaUrl
+                            ? '<video src="' + esc(a.mediaUrl) + '" controls playsinline muted loop onclick="openAdLightbox(&#39;' + esc(a.id) + '&#39;)"></video>'
+                            : (a.mediaUrl ? '<img src="' + esc(a.mediaUrl) + '" alt="' + esc(a.title || '') + '" onclick="openAdLightbox(&#39;' + esc(a.id) + '&#39;)">' : '');
+                        var cta = a.linkUrl ? '<a class="ad-cta" href="' + esc(a.linkUrl) + '" target="_blank" rel="noopener">عرض التفاصيل</a>' : '';
+                        return '<article class="ad-card">' +
+                            (mediaHtml ? '<div class="ad-media-wrap">' + mediaHtml + '<span class="ad-label-top">إعلان • ' + esc(a.region || 'الكل') + '</span></div>' : '') +
+                            '<div class="ad-content"><div><h4>' + esc(a.title || 'إعلان') + '</h4>' + (a.desc ? '<p>' + esc(a.desc) + '</p>' : '') + '</div>' +
+                            '<div class="inline-flex"><button class="btn-sm btn-slate" onclick="openAdLightbox(&#39;' + esc(a.id) + '&#39;)">تكبير / طبقات</button>' + cta + '</div></div></article>';
+                    }).join('');
+                }
+            }
+            var mList = document.getElementById('masterAdsList');
+            if (mList) {
+                if (!globalAds.length) { mList.innerHTML = 'لا توجد إعلانات محمولة حالياً.'; return; }
+                mList.innerHTML = globalAds.map(function(a) {
+                    return '<div class="req-row"><div><strong>' + esc(a.title || '') + '</strong> (' + esc(a.region || 'الكل') + ')</div>' +
+                        '<div class="inline-flex"><button class="btn-sm btn-amber" onclick="editGlobalAd(&#39;' + esc(a.id) + '&#39;)">تعديل</button>' +
+                        '<button class="btn-sm btn-red" onclick="deleteGlobalAd(&#39;' + esc(a.id) + '&#39;)">حذف</button></div></div>';
+                }).join('');
+            }
+        };
+        function editGlobalAd(id) {
+            var a = globalAds.find(function(x) { return x.id === id; });
+            if (!a) return;
+            document.getElementById('adTitleInput').value = a.title || '';
+            document.getElementById('adDescInput').value = a.desc || '';
+            document.getElementById('adTypeSelect').value = a.type || 'image';
+            document.getElementById('adUrlInput').value = a.mediaUrl || '';
+            document.getElementById('adLinkInput').value = a.linkUrl || '';
+            document.getElementById('adRegionInput').value = a.region || 'الكل';
+            document.getElementById('adEditIdInput').value = a.id;
+            showToast('تم تحميل الإعلان للتعديل', 'info');
+        }
+        publishGlobalAd = function() {
+            if (!isMaster) return;
+            var title = document.getElementById('adTitleInput').value.trim();
+            var desc = document.getElementById('adDescInput').value.trim();
+            var type = document.getElementById('adTypeSelect').value;
+            var urlInput = document.getElementById('adUrlInput').value.trim();
+            var linkUrl = document.getElementById('adLinkInput').value.trim();
+            var region = document.getElementById('adRegionInput').value.trim() || 'الكل';
+            var hrs = Number(document.getElementById('adExpiresHoursInput').value || 0);
+            var editId = document.getElementById('adEditIdInput').value.trim();
+            var randomFlag = document.getElementById('adRandomInput').checked;
+            if (!title) { showToast('أدخل عنوان الإعلان', 'error'); return; }
+            var expiresAt = hrs > 0 ? (Date.now() + hrs * 3600000) : null;
+            var existing = editId ? globalAds.find(function(x) { return x.id === editId; }) : null;
+            var mediaUrl = urlInput || (existing ? existing.mediaUrl : '');
+            var item = { id: editId || ('AD-' + Date.now()), title: title, desc: desc, type: type, mediaUrl: mediaUrl, linkUrl: linkUrl, region: region, expiresAt: expiresAt, random: randomFlag, active: true, createdAt: Date.now() };
+            globalAds = editId ? globalAds.map(function(x) { return x.id === editId ? item : x; }) : [item].concat(globalAds);
+            document.getElementById('adEditIdInput').value = '';
+            saveAndSyncGlobalAds();
+            showToast('تم حفظ الإعلان', 'success');
+        };
+
+                renderSupervisorHeader();
+        renderGlobalAds();
+        renderAnonPosts();
+        renderSelects();
+        renderScheduleUI();
+        renderTables();
+        renderAccountStatusBanner();
+        updateMasterUI();
+        if (isAdmin) updateAdminUI();
+        setInterval(function() { renderScheduleUI(); runAutoResetCheck(); }, 30000);
+    </script>
+    <script type="module">
+        var firebaseConfig = {
+            apiKey: "AIzaSyAuwencIAgIgPaOsMRq5fDe5rb7Ei3yjp0",
+            authDomain: "book-now-1c55e.firebaseapp.com",
+            projectId: "book-now-1c55e",
+            storageBucket: "book-now-1c55e.firebasestorage.app",
+            messagingSenderId: "444975424168",
+            appId: "1:444975424168:web:fd054077d1e5dc0160989d",
+            measurementId: "G-9M11VE5G2J"
+        };
+        try {
+            var mods = await Promise.all([
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+            ]);
+            var initializeApp = mods[0].initializeApp, authMod = mods[1], fsMod = mods[2];
+            var app = initializeApp(firebaseConfig);
+            var auth = authMod.getAuth(app);
+            var db = fsMod.getFirestore(app);
+            try { await authMod.signInAnonymously(auth); } catch (_) {}
+
+            var lineRef = fsMod.doc(db, 'lines', LINE_ID);
+            var platformRef = fsMod.doc(db, 'platform', 'tariqak');
+
+            fbOps = {
+                addBooking: function(d) { return fsMod.addDoc(fsMod.collection(lineRef, 'bookings'), d); },
+                deleteBooking: function(id) { return fsMod.deleteDoc(fsMod.doc(lineRef, 'bookings', id)); },
+                clearBookings: async function() {
+                    var s = await fsMod.getDocs(fsMod.collection(lineRef, 'bookings'));
+                    await Promise.all(s.docs.map(function(d) { return fsMod.deleteDoc(d.ref); }));
+                },
+                saveSchedules: function(d) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'schedules'), d); },
+                saveAnnouncement: function(d) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'announcement'), d); },
+                saveControls: function(d) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'controls'), d); },
+                saveStudent: function(id, d) { return fsMod.setDoc(fsMod.doc(lineRef, 'students', id), d, { merge: true }); },
+                deleteStudent: function(id) { return fsMod.deleteDoc(fsMod.doc(lineRef, 'students', id)); },
+                addAnonPost: function(p) { return fsMod.setDoc(fsMod.doc(lineRef, 'anonPosts', p.id), p); },
+                deleteAnonPost: function(id) { return fsMod.deleteDoc(fsMod.doc(lineRef, 'anonPosts', id)); },
+                saveMasterConfig: function(d) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'master'), d); },
+                saveGlobalAds: function(items) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'globalAds'), { items: items }); },
+                saveManagedLines: function(items) { return fsMod.setDoc(fsMod.doc(platformRef, 'config', 'managedLines'), { items: items }); },
+                saveLineAuth: function(targetLineId, d) { return fsMod.setDoc(fsMod.doc(db, 'lines', targetLineId, 'settings', 'supervisorAuth'), d, { merge: true }); },
+                savePackages: function(items) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'packages'), { items: items }); },
+                saveBusGps: function(d) { return fsMod.setDoc(fsMod.doc(lineRef, 'settings', 'busGps'), d); },
+                saveStudentGps: function(sid, d) { return fsMod.setDoc(fsMod.doc(lineRef, 'studentLocations', sid), d); },
+                deleteStudentGps: function(sid) { return fsMod.deleteDoc(fsMod.doc(lineRef, 'studentLocations', sid)); }
+            };
+            fbReady = true;
+            setStatus('live', 'متصل (' + LINE_ID + ')');
+
+            fsMod.onSnapshot(fsMod.collection(lineRef, 'bookings'), function(snap) {
+                bookings = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+                renderTables();
+            });
+            fsMod.onSnapshot(fsMod.collection(lineRef, 'students'), function(snap) {
+                studentsMap = {};
+                snap.docs.forEach(function(d) { studentsMap[d.id] = d.data(); });
+                renderAccountStatusBanner();
+                if (isAdmin) renderAdminAccounts();
+            });
+            fsMod.onSnapshot(fsMod.collection(lineRef, 'anonPosts'), function(snap) {
+                anonPosts = snap.docs.map(function(d) { return d.data(); }).sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                renderAnonPosts();
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'schedules'), function(snap) {
+                if (snap.exists()) {
+                    var d = snap.data();
+                    if (Array.isArray(d.go) && d.go.length) goTimes = d.go;
+                    if (Array.isArray(d.back) && d.back.length) backTimes = d.back;
+                    renderSelects(); renderAdminTags(); renderTables();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'controls'), function(snap) {
+                if (snap.exists()) controls = Object.assign({}, controls, snap.data());
+                renderScheduleUI(); runAutoResetCheck();
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'announcement'), function(snap) {
+                announcement = snap.exists() ? snap.data() : { text: '', expiresAt: null, active: false };
+                renderAnnouncement();
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'supervisorAuth'), function(snap) {
+                if (snap.exists()) {
+                    var d = snap.data();
+                    lineSupervisorAuth = Object.assign({}, lineSupervisorAuth, d);
+                    if (d.code) adminQuickCode = String(d.code).trim();
+                    if (d.password) adminPassword = String(d.password).trim();
+                    if (d.supervisorName) { supervisorProfile.name = d.supervisorName; renderSupervisorHeader(); }
+                    safeStorageSet('tariqak_line_auth_' + LINE_ID, JSON.stringify(lineSupervisorAuth));
+                    if (isAdmin) updateAdminUI();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(platformRef, 'config', 'master'), function(snap) {
+                if (snap.exists()) {
+                    masterConfig = Object.assign({}, masterConfig, snap.data());
+                    safeStorageSet('tariqak_master_config', JSON.stringify(masterConfig));
+                    if (isMaster) updateMasterUI();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(platformRef, 'config', 'globalAds'), function(snap) {
+                if (snap.exists() && Array.isArray(snap.data().items)) {
+                    globalAds = snap.data().items;
+                    safeStorageSet('tariqak_global_ads', JSON.stringify(globalAds));
+                    renderGlobalAds();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'packages'), function(snap) {
+                if (snap.exists() && Array.isArray(snap.data().items)) {
+                    packages = snap.data().items;
+                    safeStorageSet('tariqak_packages_' + LINE_ID, JSON.stringify(packages));
+                    renderPackages();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'settings', 'busGps'), function(snap) {
+                if (snap.exists()) {
+                    busLocation = snap.data();
+                    safeStorageSet('tariqak_bus_gps_' + LINE_ID, JSON.stringify(busLocation));
+                    renderBusGps();
+                }
+            });
+            fsMod.onSnapshot(fsMod.doc(lineRef, 'studentLocations'), function(snap) {
+                studentLocations = {};
+                snap.forEach(function(d) { studentLocations[d.id] = d.data(); });
+                safeStorageSet('tariqak_student_gps_' + LINE_ID, JSON.stringify(studentLocations));
+                if (isAdmin) renderAdminStudentLocations();
+            });
+            fsMod.onSnapshot(fsMod.doc(platformRef, 'config', 'managedLines'), function(snap) {
+                if (snap.exists() && Array.isArray(snap.data().items)) {
+                    managedLines = snap.data().items;
+                    safeStorageSet('tariqak_managed_lines', JSON.stringify(managedLines));
+                    if (isMaster) renderMasterLines();
+                }
+            });
+        } catch (err) {
+            setStatus('offline', 'وضع محلي (المعاينة)');
+        }
+    </script>
+</body>
+</html>
